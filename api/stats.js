@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   if (!ready) return res.status(503).json({ error: 'storage not configured' });
   try {
     const b = await bins();
-    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
     return res.status(200).json({ b });
   } catch (e) {
     return res.status(502).json({ error: 'storage unavailable' });

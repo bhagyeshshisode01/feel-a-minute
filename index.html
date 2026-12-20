@@ -403,7 +403,7 @@ function renderCrowd(){
 }
 function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
 
-async function getJSON(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getJSON(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{cache:'no-cache',...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function refresh(){
  if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{}}
  else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);pool=m;renderCrowd()}catch{}}
