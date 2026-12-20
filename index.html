@@ -183,6 +183,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
 #crowd h2{font-size:clamp(34px,5vw,56px)}
 #crowd .sub{color:#a9a9a6;margin:10px 0 26px;max-width:64ch}
 #crowd .head{font:800 clamp(26px,3.6vw,40px)/1.15 "Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;margin:14px 0 0;max-width:28ch}
+#crowd .you:empty{display:none}
 #crowd .you{margin:10px 0 0;font-size:18px;color:#d8d8d4;max-width:60ch}
 #crowd .you b{color:#fff}
 #lanes{margin-top:34px;display:grid;gap:14px}
@@ -395,13 +396,13 @@ function renderCrowd(){
  const med=quant(list,.5),q1=quant(list,.25),q3=quant(list,.75);
  if(n){const l=X(q1),r=X(q3);$('tMost').innerHTML=g+`<i class="rng" style="left:${l}%;width:${Math.max(r-l,0)}%"></i>`+lab(r>l+1?r:X(med),n===1?Math.round(med)+'s':`${Math.round(q1)}\u2013${Math.round(q3)}s`)}
  else $('tMost').innerHTML=g+lab(0,'No results yet',true);
- $('tYou').innerHTML=g+(mine!=null?`<i class="dot" style="left:${X(mine)}%"></i>`+lab(X(mine),mine.toFixed(1)+'s'):lab(0,'Play once to see your spot',true));
+ $('tYou').innerHTML=g+(mine!=null?`<i class="dot" style="left:${X(mine)}%"></i>`+lab(X(mine),mine.toFixed(1)+'s'):lab(0,'Not played yet',true));
  const early=n?Math.round(list.filter(v=>v<60).length/n*100):null,beat=mine!=null&&n?Math.round(list.filter(v=>Math.abs(v-60)>Math.abs(mine-60)).length/n*100):null;
  $('sN').textContent=n.toLocaleString();
  $('sEarly').textContent=n?early+'%':'\u2013';
  const sb=$('sBeat');if(beat!=null){sb.textContent=beat+'%';sb.classList.remove('small');$('sBeatL').textContent='of players you beat'}else{sb.textContent='Play once';sb.classList.add('small');$('sBeatL').textContent='to see how you compare'}
  $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
- $('crowdSub').innerHTML=mine!=null?`You stopped at <b>${mine.toFixed(1)}s</b>, ${Math.abs(mine-60)<.5?'right on the minute':`${Math.abs(mine-60).toFixed(1)}s ${mine<60?'early':'late'}`}${beat!=null&&n>1?`, closer than <b>${beat}%</b> of players`:''}.${note}`:'Play once to see where you land.';
+ $('crowdSub').innerHTML=mine!=null?`You stopped at <b>${mine.toFixed(1)}s</b>, ${Math.abs(mine-60)<.5?'right on the minute':`${Math.abs(mine-60).toFixed(1)}s ${mine<60?'early':'late'}`}${beat!=null&&n>1?`, closer than <b>${beat}%</b> of players`:''}.${note}`:'';
 }
 function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
 
