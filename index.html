@@ -388,7 +388,9 @@ const total=m=>{let t=0;for(const v of m.values())t+=v;return t};
 const X=v=>Math.max(0,Math.min(100,(v-30)/60*100));
 function lab(x,text,dim){const right=x>72;return `<span class="lab${dim?' dim':''}" style="${right?'right:'+(100-x)+'%;margin-right:12px':'left:'+x+'%;margin-left:12px'}">${text}</span>`}
 function quant(list,q){if(!list.length)return null;const i=(list.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return list[lo]+(list[hi]-list[lo])*(i-lo)}
+let loaded=false;
 function renderCrowd(){
+ if(!loaded){$('crowdHead').textContent='Loading everyone\u2019s results\u2026';$('crowdSub').textContent='';$('tMost').innerHTML='<i class="g"></i>';$('tYou').innerHTML='<i class="g"></i>';$('sN').textContent='\u2013';return}
  const list=[];for(const [sec,c] of [...pool.entries()].sort((x,y)=>x[0]-y[0]))for(let k=0;k<c;k++)list.push(sec+.5);
  const n=list.length,mine=last!=null?last:counted,g='<i class="g"></i>';
   const med=quant(list,.5),q1=quant(list,.25),q3=quant(list,.75);
@@ -401,26 +403,28 @@ function renderCrowd(){
  $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
  $('crowdSub').textContent=note.trim();
 }
-function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
+function setPool(m){if(loaded&&src==='api'&&total(m)<total(pool))return;loaded=true;pool=m;renderCrowd()}
 
-async function getJSON(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{cache:'no-cache',...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getJSON(url,opt,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{cache:'no-cache',...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function refresh(){
  if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{}}
- else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);pool=m;renderCrowd()}catch{}}
+ else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);loaded=true;pool=m;renderCrowd()}catch{}}
 }
 async function save(s){
  if(src==='api'){
   if(counted!=null){note='Only your first try counts on this chart.';renderCrowd();return}
   try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s})});
-   counted=s;ls.set('fam-counted',s);note='';pool=fromObj(j.b);renderCrowd()}catch{}
+   counted=s;ls.set('fam-counted',s);note='';loaded=true;pool=fromObj(j.b);renderCrowd()}catch{}
  }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
 }
 let db=null;
 renderMine();renderCrowd();
 (async()=>{
- try{const j=await getJSON(API+'/stats');src='api';setPool(fromObj(j.b))}catch{}
- if(!src){try{db=await window.claude?.use?.('db')}catch{db=null}if(db){src='db';await refresh()}}
- if(!src){$('crowdHead').textContent='Everyone\u2019s results are unavailable right now.';$('crowdSub').textContent='Your own tries still save below.';return}
+ const inClaude=!!(window.claude&&window.claude.use);
+ if(inClaude){try{db=await window.claude.use('db')}catch{db=null}if(db){src='db';await refresh()}}
+ if(!src){src='api';
+  for(let i=0;i<3&&!loaded;i++){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{await new Promise(r=>setTimeout(r,3000))}}
+  if(!loaded){$('crowdHead').textContent='Everyone\u2019s results are taking a while. Retrying\u2026'}}
  setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 })();
 }
