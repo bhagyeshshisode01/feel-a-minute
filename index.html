@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feel a Minute</title>
+<meta name="claude:search" content="A one-button game: press start, wait until you feel exactly sixty seconds have passed with no clock visible, then press stop. A brass stopwatch with a one-eyed blob mascot reveals how far off your inner clock is, with a chaotic sabotage mode of spinning spirals, a lying clock hand and giant fake numbers, plus a live histogram of everyone's guesses. A playful neal.fun-style internet toy and time-perception test, signed by the oddbloop studio logo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffb627,#1d1407);--ink:light-dark(#241505,#ffe9b8);--face:light-dark(#fff8e6,#2d200c);--soft:light-dark(#ffcf6e,#2f220d);--acc:#ec3a1e;--mute:light-dark(#6e4b10,#c9a566);--edge:light-dark(#241505,#0c0803)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
+h1,h2,.num{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px);position:relative}
+.wrap{max-width:1140px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ghost{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;font:700 min(62vw,560px)/1 Fredoka,system-ui,sans-serif;color:var(--acc);opacity:0;transition:opacity .6s;letter-spacing:-.04em}
+#ghost.on{opacity:.2}
+#ghost span{display:block}
+#ghost span.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+#flash{position:fixed;inset:0;z-index:20;background:var(--acc);color:#fff8e6;display:none;place-items:center;font:700 min(48vw,420px)/1 Fredoka,system-ui,sans-serif;pointer-events:none}
+#flash.on{display:grid;animation:flash .7s steps(2) forwards}
+@keyframes flash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-10px,4px) rotate(-1deg)}40%{transform:translate(9px,-5px) rotate(1deg)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+main,header,footer,section{position:relative;z-index:1}
+</style>
+<div id="ghost" aria-hidden="true"><span id="ghostN">0</span></div>
+<div id="flash" aria-hidden="true"></div>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:0}
+header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origin:left}
+.squig{display:block;width:min(300px,70%);height:18px;margin-top:4px}
+#logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--face);border:3px solid var(--edge);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:4px 4px 0 var(--edge);transform:rotate(3deg)}
+#logo svg{width:46px;height:46px;flex:none}
+#logo b{font:700 24px/1 Fredoka,system-ui,sans-serif;letter-spacing:-.5px}
+#logo small{display:block;font-size:13px;color:var(--mute);line-height:1.1}
+#logo .eye{animation:blink 4.5s infinite;transform-origin:24px 22px}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+</style>
+<header class="band wrap">
+  <div>
+    <h1>Feel a Minute</h1>
+    <svg class="squig" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c20-12 30 12 50 0s30-12 50 0 30 12 50 0 30-12 50 0 30 12 50 0 30-10 44-2" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg>
+  </div>
+  <div id="logo" aria-label="oddbloop">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3c3 0 4 3 3 5" fill="none" stroke="var(--edge)" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="4" r="3" fill="var(--acc)" stroke="var(--edge)" stroke-width="2"/>
+      <path d="M24 9c11 0 19 8 19 18s-6 18-19 18S4 39 5 28 13 9 24 9z" fill="var(--acc)" stroke="var(--edge)" stroke-width="3"/>
+      <g class="eye"><circle cx="24" cy="22" r="8" fill="#fff" stroke="var(--edge)" stroke-width="2.5"/><circle cx="26" cy="23" r="3.6" fill="var(--edge)"/></g>
+      <path d="M18 34c4 3 9 3 12 0" fill="none" stroke="var(--edge)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div><b>oddbloop</b><small>tiny toys, big feelings</small></div>
+  </div>
+</header>
+
+<style>
+#stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:18px}
+@media(max-width:760px){#stage{grid-template-columns:minmax(0,1fr)}}
+.deco{position:absolute;pointer-events:none;z-index:-1}
+#watch{width:100%;max-width:450px;justify-self:center;display:block;cursor:pointer;filter:drop-shadow(10px 14px 0 rgba(36,21,5,.25))}
+#watch:focus-visible{outline:none}
+#watch:focus-visible .rim{stroke:var(--acc);stroke-width:7}
+#card{background:var(--face);border:3px solid var(--edge);border-radius:28px;box-shadow:8px 8px 0 var(--edge);padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px;transform:rotate(1.2deg)}
+.modebox{display:flex;flex-direction:column;gap:8px}
+#modes{display:inline-flex;align-self:flex-start;background:var(--bg);border:3px solid var(--edge);border-radius:999px;padding:4px;gap:4px;box-shadow:3px 3px 0 var(--edge);transition:opacity .2s}
+#modes button{border:0;background:transparent;border-radius:999px;padding:8px 18px;min-height:44px;font:700 17px Fredoka,system-ui,sans-serif;color:var(--ink);opacity:.6;display:flex;align-items:center;gap:8px;transition:background .15s,color .15s,opacity .15s}
+#modes button::before{content:"";width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;box-sizing:border-box}
+#modes button:hover:not(:disabled){opacity:1;background:var(--soft)}
+#modes button[aria-pressed=true]{background:var(--acc);color:#fff8e6;opacity:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#modes button[aria-pressed=true]::before{background:#fff8e6;border-color:#fff8e6;box-shadow:0 0 0 2px var(--acc),0 0 0 4px #fff8e6}
+#modes button:disabled{cursor:not-allowed}
+#modes.locked{opacity:.5;box-shadow:none}
+#modeNote{margin:0;font-size:14px;font-weight:600;color:var(--mute)}
+#modeNote.lock{color:var(--acc)}
+#go{background:var(--acc);color:#fff8e6;border:3px solid var(--edge);border-radius:20px;min-height:78px;font:700 clamp(30px,4vw,40px)/1 Fredoka,system-ui,sans-serif;box-shadow:0 8px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+#go:active{transform:translateY(6px);box-shadow:0 2px 0 var(--edge)}
+#go.stop{background:var(--edge);color:#ffe9b8}
+#hint{margin:0;color:var(--mute);font-size:14px}
+#cap{font:700 clamp(24px,3.2vw,30px)/1.12 Fredoka,system-ui,sans-serif;min-height:2.3em;margin:0;transition:opacity .5s}
+#res{display:none;border-top:3px dashed var(--edge);padding-top:14px;gap:6px;flex-direction:column}
+#res.on{display:flex}
+#res .num{font-size:clamp(58px,9vw,88px);color:var(--acc)}
+#res .num small{font-size:.4em;margin-left:4px;color:var(--ink)}
+#verdict{font:700 21px/1.2 Fredoka,system-ui,sans-serif;margin:0}
+#detail{margin:0;color:var(--mute)}
+#share{align-self:flex-start;margin-top:8px;border:3px solid var(--edge);background:var(--bg);border-radius:14px;padding:8px 18px;min-height:48px;font:700 17px Fredoka,system-ui,sans-serif;box-shadow:4px 4px 0 var(--edge);transition:transform .08s,box-shadow .08s,background .15s,color .15s}
+#share:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--edge)}
+#share:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+#share.ok{background:var(--edge);color:#ffe9b8}
+#share.bad{background:var(--acc);color:#fff8e6}
+#shareBox{display:none;width:100%;min-height:96px;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;border:3px solid var(--acc);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+#shareBox.on{display:block}
+#mascot{transform-origin:200px 262px}
+.running #mascot{animation:breathe var(--per,5.3s) ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.9,.94)}50%{transform:scale(1.04,1)}}
+#lid{transform-origin:200px 228px}
+#spiral{transform-origin:200px 250px;opacity:0;transition:opacity .5s}
+.sab #spiral{opacity:1;animation:spin var(--spin,6s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#liar{opacity:0;transition:opacity .4s}
+.sab #liar{opacity:1}
+</style>
+<main class="band wrap" id="stage">
+  <svg class="deco" style="left:-40px;top:10px;width:180px" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c24 0 44 16 44 42S74 94 48 94 4 76 6 50 26 6 50 6z" fill="var(--soft)"/></svg>
+  <svg class="deco" style="right:-30px;bottom:-20px;width:220px" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 4c26 2 46 22 42 50S68 98 42 94 2 70 8 42 26 2 52 4z" fill="var(--soft)"/><circle cx="58" cy="38" r="12" fill="var(--face)"/><circle cx="61" cy="40" r="5" fill="var(--edge)"/></svg>
+
+  <svg id="watch" viewBox="0 0 400 450" role="button" tabindex="0" aria-label="Stopwatch: press to start or stop">
+    <defs>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#c0852a"/></linearGradient>
+      <radialGradient id="goo" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#d92a12"/></radialGradient>
+      <clipPath id="faceClip"><circle cx="200" cy="250" r="150"/></clipPath>
+    </defs>
+    <rect x="178" y="28" width="44" height="34" rx="8" fill="url(#metal)" stroke="var(--edge)" stroke-width="4"/>
+    <rect x="164" y="14" width="72" height="22" rx="10" fill="url(#metal)" stroke="var(--edge)" stroke-width="4"/>
+    <g transform="rotate(42 200 250)"><rect x="186" y="62" width="28" height="30" rx="6" fill="url(#metal)" stroke="var(--edge)" stroke-width="4"/></g>
+    <circle class="rim" cx="200" cy="250" r="182" fill="url(#metal)" stroke="var(--edge)" stroke-width="5"/>
+    <circle cx="200" cy="250" r="160" fill="var(--edge)"/>
+    <circle cx="200" cy="250" r="150" fill="var(--face)"/>
+    <g id="ticks"></g>
+    <path id="arc" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" opacity="0"/>
+    <g id="nums" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="25" fill="var(--ink)" text-anchor="middle"></g>
+    <g id="hand" style="transform-origin:200px 250px;transition:transform 1.8s cubic-bezier(.2,.8,.2,1)">
+      <line x1="200" y1="272" x2="200" y2="118" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="200" cy="250" r="12" fill="var(--acc)" stroke="var(--edge)" stroke-width="4"/>
+    </g>
+    <g id="cover" clip-path="url(#faceClip)" opacity="0" style="transition:opacity .5s">
+      <rect x="40" y="90" width="320" height="320" fill="var(--soft)"/>
+      <path id="spiral" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" opacity="0"/>
+      <g id="liar" style="transform-origin:200px 250px"><line x1="200" y1="250" x2="200" y2="108" stroke="var(--edge)" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/></g>
+      <g id="mascot">
+        <path d="M206 154c4-10 14-12 18-6" fill="none" stroke="var(--edge)" stroke-width="5" stroke-linecap="round"/><circle cx="226" cy="146" r="8" fill="var(--acc)" stroke="var(--edge)" stroke-width="4"/>
+        <path d="M200 162c50 0 86 34 88 78s-24 96-86 98-100-34-98-88 46-88 96-88z" fill="url(#goo)" stroke="var(--edge)" stroke-width="5"/>
+        <g id="lid"><circle cx="200" cy="228" r="38" fill="#fff" stroke="var(--edge)" stroke-width="5"/><circle id="pupil" cx="200" cy="230" r="15" fill="var(--edge)"/><circle cx="194" cy="222" r="4" fill="#fff" id="glint"/></g>
+        <path id="mouth" d="M180 290c12 10 28 10 40 0" fill="none" stroke="var(--edge)" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </g>
+    <circle cx="148" cy="186" r="42" fill="#fff" opacity=".12" pointer-events="none"/>
+  </svg>
+
+  <div id="card">
+    <p id="cap">Ready when you are.</p>
+    <div class="modebox">
+      <div id="modes" role="group" aria-label="Mode">
+        <button id="mCalm" aria-pressed="true">Calm</button>
+        <button id="mSab" aria-pressed="false">Sabotage</button>
+      </div>
+      <p id="modeNote" aria-live="polite">Calm is on: just you and the blob.</p>
+    </div>
+    <button id="go">START</button>
+    <p id="hint">Space bar works too. Sabotage brings a spinning spiral, a lying clock hand, off-beat ticks and giant wrong numbers.</p>
+    <div id="res" aria-live="polite">
+      <div class="num" id="big">0<small>s</small></div>
+      <p id="verdict"></p>
+      <p id="detail"></p>
+      <button id="share">Copy my result</button>
+      <textarea id="shareBox" readonly aria-label="Your result to copy"></textarea>
+    </div>
+  </div>
+</main>
+
+<style>
+.wave{display:block;width:100%;height:48px;margin-bottom:-1px;position:relative;z-index:1}
+#crowd{background:var(--edge);color:#ffe9b8}
+#crowd h2{font-size:clamp(34px,5vw,52px);transform:rotate(-1.5deg);transform-origin:left}
+#crowd .sub{color:#d9bd86;margin:10px 0 26px;max-width:64ch}
+#histBox{background:#3a2a10;border-radius:24px;padding:20px 18px 12px;position:relative}
+#hist{display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:3px solid #ffe9b8}
+#hist div{flex:1;background:#8c6a2c;border-radius:6px 6px 0 0;min-height:3px}
+#hist div.sixty{background:#ffb627}
+#hist div.you{background:var(--acc)}
+#axis{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#d9bd86}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-top:30px}
+#stats>div{background:#ffe9b8;color:#241505;border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 #ffb627}
+#stats>div:nth-child(odd){transform:rotate(-1.5deg)}#stats>div:nth-child(even){transform:rotate(1.5deg)}
+#stats .num{font-size:clamp(40px,6vw,56px)}
+#stats .hot{color:var(--acc)}
+#stats p{margin:2px 0 0;color:#6e4b10}
+</style>
+<svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C100 0 200 0 300 24s200 24 300 0 200-24 300 0 200 24 300 0V48H0z" fill="var(--edge)"/></svg>
+<section class="band" id="crowd">
+  <div class="wrap">
+    <h2>Everyone's minute</h2>
+    <p class="sub" id="crowdSub">Each bar is a 2-second slice. The yellow bar is the true 60. Yours turns red after you play.</p>
+    <div id="histBox"><div id="hist"></div>
+    <div id="axis"><span>under 31s</span><span>45s</span><span>60s</span><span>75s</span><span>over 89s</span></div></div>
+    <div id="stats">
+      <div><div class="num" id="sN">–</div><p>players so far</p></div>
+      <div><div class="num" id="sMed">–</div><p>median minute</p></div>
+      <div><div class="num" id="sEarly">–</div><p>stop too early</p></div>
+      <div><div class="num hot" id="sBeat">–</div><p>of players you beat</p></div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true" style="transform:scaleY(-1);margin:-1px 0 0"><path d="M0 30C100 0 200 0 300 24s200 24 300 0 200-24 300 0 200 24 300 0V48H0z" fill="var(--edge)"/></svg>
+
+<style>
+#mine h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:18px}
+#hist2{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.tag{font:700 14px Fredoka,system-ui,sans-serif;border:2px solid var(--edge);border-radius:999px;text-align:center;padding:2px 0;background:var(--face)}
+.tag.s{background:var(--acc);color:#fff8e6}
+.bar{height:26px;background:var(--soft);border:2px solid var(--edge);border-radius:999px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--edge);border-radius:999px}
+.bar b{position:absolute;top:0;bottom:0;left:66.6%;width:4px;background:var(--acc)}
+.row span:last-child{text-align:right;font:700 18px Fredoka,system-ui,sans-serif}
+#empty{color:var(--mute);margin:0}
+footer{display:flex;align-items:center;gap:10px;justify-content:center;padding-block:28px 40px;color:var(--mute);font-size:14px}
+footer svg{width:28px;height:28px}
+</style>
+<section class="band wrap" id="mine">
+  <h2>Your tries</h2>
+  <div id="hist2"></div>
+  <p id="empty">Nothing yet. Your last ten tries will line up here, with the red line at 60 seconds.</p>
+</section>
+<footer>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c11 0 19 8 19 18s-6 18-19 18S4 39 5 28 13 9 24 9z" fill="var(--acc)" stroke="var(--edge)" stroke-width="3"/><circle cx="24" cy="22" r="7" fill="#fff" stroke="var(--edge)" stroke-width="2.5"/><circle cx="25" cy="23" r="3" fill="var(--edge)"/></svg>
+  <span>An oddbloop toy</span>
+</footer>
+
+<script>
+{
+const SHARE_URL='https://claude.ai/artifact/MLEjqGWFWAyto6qNEPNUsh';
+const $=i=>document.getElementById(i);
+const watch=$('watch'),go=$('go'),cap=$('cap'),cover=$('cover'),hand=$('hand'),arc=$('arc'),ghost=$('ghost'),ghostN=$('ghostN'),flash=$('flash'),pupil=$('pupil'),lid=$('lid'),liar=$('liar');
+const C=200,CY=250,R=150,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode='calm',t0=0,running=false,timers=[],ac=null,last=null,raf=0;
+
+let tk='',nm='';
+for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?126:134;
+ tk+=`<line x1="${C+r1*Math.sin(a)}" y1="${CY-r1*Math.cos(a)}" x2="${C+142*Math.sin(a)}" y2="${CY-142*Math.cos(a)}" stroke="var(--ink)" stroke-width="${big?5:2}" stroke-linecap="round"/>`;
+ if(big){nm+=`<text x="${C+104*Math.sin(a)}" y="${CY-104*Math.cos(a)+9}">${i===0?60:i}</text>`}}
+$('ticks').innerHTML=tk;$('nums').innerHTML=nm;
+let sp='M200 250';for(let th=0;th<=10*Math.PI;th+=.15){const r=4.6*th;sp+=`L${(C+r*Math.cos(th)).toFixed(1)} ${(CY+r*Math.sin(th)).toFixed(1)}`}
+$('spiral').setAttribute('d',sp);
+
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let tries=ls.get('fam-tries',[]);
+let myId=ls.get('fam-id',null);if(!myId){myId=Math.random().toString(36).slice(2,12);ls.set('fam-id',myId)}
+
+const calmLines=['Breathe.','Don\u2019t count. Just feel it.','Is it close?','Still waiting\u2026','Trust your gut.','Nearly? Maybe?','Time is a construct.','Hmm.'];
+const sabLines=['Was that 40?','Mississippi is cheating.','Your chai is getting cold.','That hand is lying to you.','Someone just blinked.','Are you counting? Stop counting.','17\u2026 or was it 71?','The spiral knows.','Look into the eye.'];
+
+const notes={calm:'Calm is on: just you and the blob.',sab:'Sabotage is on: spirals, lies and loud numbers.'};
+function setMode(m){mode=m;$('mCalm').setAttribute('aria-pressed',m==='calm');$('mSab').setAttribute('aria-pressed',m==='sab');$('modeNote').textContent=notes[m]}
+function lockModes(on){$('mCalm').disabled=$('mSab').disabled=on;$('modes').classList.toggle('locked',on);const n=$('modeNote');n.classList.toggle('lock',on);n.textContent=on?`${mode==='sab'?'Sabotage':'Calm'} mode is locked until you stop.`:notes[mode]}
+$('mCalm').onclick=()=>setMode('calm');$('mSab').onclick=()=>setMode('sab');
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function captions(){
+ const lines=mode==='sab'?sabLines:calmLines;
+ const step=()=>{if(!running)return;cap.style.opacity=0;later(()=>{cap.textContent=lines[Math.floor(Math.random()*lines.length)];cap.style.opacity=1},450);later(step,rnd(mode==='sab'?2200:5000,mode==='sab'?5000:11000))};
+ later(step,rnd(3000,6000));
+}
+function tick(hi){
+ if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?rnd(2400,3000):rnd(1200,1800);o.type='square';
+ g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)
+}
+function blink(){if(!running)return;lid.style.transition='transform .09s';lid.style.transform='scaleY(.08)';setTimeout(()=>lid.style.transform='',140);later(blink,rnd(2500,6000))}
+
+/* eye + liar hand loop */
+let px=0,py=0,tx=0,ty=0,la=0,lrate=6,lt=0;
+function loop(now){
+ if(!running)return;const dt=lt?(now-lt)/1000:0;lt=now;
+ const k=mode==='sab'?.35:.04;
+ if(Math.random()<(mode==='sab'?.08:.01)){const a=rnd(0,6.28),d=rnd(0,mode==='sab'?20:14);tx=Math.cos(a)*d;ty=Math.sin(a)*d}
+ px+=(tx-px)*k;py+=(ty-py)*k;pupil.setAttribute('cx',200+px);pupil.setAttribute('cy',230+py);
+ if(mode==='sab'){la+=lrate*dt;liar.style.transform=`rotate(${la}deg)`}
+ raf=requestAnimationFrame(loop);
+}
+function sabotage(){
+ watch.classList.add('sab');
+ const tkl=()=>{if(!running)return;tick(Math.random()<.2);later(tkl,rnd(500,1400))};later(tkl,rnd(300,900));
+ const rate=()=>{if(!running)return;lrate=rnd(2.5,11);watch.style.setProperty('--spin',rnd(2,9).toFixed(1)+'s');later(rate,rnd(2000,5000))};rate();
+ let n=0;ghost.classList.add('on');ghostN.textContent='0';
+ const g=()=>{if(!running)return;n+=Math.random()<.12?Math.floor(rnd(5,12)):Math.random()<.08?-Math.floor(rnd(2,5)):1;n=Math.max(0,n);
+  ghostN.textContent=n;ghostN.classList.remove('pop');void ghostN.offsetWidth;ghostN.classList.add('pop');later(g,rnd(550,1500))};later(g,rnd(600,1200));
+ if(!still){const f=()=>{if(!running)return;flash.textContent=Math.random()<.5?Math.floor(rnd(38,82)):Math.floor(rnd(38,82))+'?';flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
+  const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');tick(true);later(f,rnd(6000,11000))};later(f,rnd(5000,8000))}
+}
+
+function start(){
+ if(running)return;running=true;t0=performance.now();lt=0;la=0;
+ if(mode==='sab'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{ac=null}}
+ watch.classList.add('running');watch.style.setProperty('--per',rnd(3.8,7.2).toFixed(2)+'s');
+ cover.setAttribute('opacity',1);arc.setAttribute('opacity',0);hand.style.transition='none';hand.style.transform='rotate(0deg)';
+ go.textContent='STOP';go.classList.add('stop');$('res').classList.remove('on');
+ lockModes(true);$('shareBox').classList.remove('on');cap.textContent=mode==='sab'?'Good luck. You\u2019ll need it.':'Go. Feel the minute.';
+ captions();later(blink,2000);if(mode==='sab')sabotage();raf=requestAnimationFrame(loop);
+ later(()=>{if(running)stop(true)},180000);
+}
+
+function arcPath(a1,a2){
+ const p=a=>[C+R*.86*Math.sin(a*Math.PI/180),CY-R*.86*Math.cos(a*Math.PI/180)];
+ const [x1,y1]=p(a1),[x2,y2]=p(a2),large=Math.abs(a2-a1)>180?1:0;
+ return `M${x1} ${y1}A${R*.86} ${R*.86} 0 ${large} 1 ${x2} ${y2}`;
+}
+function verdict(s){
+ const e=s-60,ae=Math.abs(e);
+ if(ae<=.5)return 'Atomic clock. That\u2019s unsettlingly precise.';
+ if(ae<=2)return 'Human metronome. Your inner clock is nearly perfect.';
+ if(ae<=5)return e<0?'Close, and a little eager.':'Close, and a little relaxed.';
+ if(ae<=12)return e<0?'Your inner clock runs fast. Impatient much?':'Your inner clock runs slow. Very zen.';
+ if(ae<=25)return e<0?'Your minute is in a hurry.':'Your minute took the scenic route.';
+ return e<0?'That was not a minute. That was a vibe.':'You might live on a different planet.';
+}
+
+function stop(timeout){
+ if(!running)return;running=false;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
+ const s=(performance.now()-t0)/1000;
+ watch.classList.remove('running','sab');ghost.classList.remove('on');flash.classList.remove('on');cover.setAttribute('opacity',0);
+ go.textContent='AGAIN';go.classList.remove('stop');lockModes(false);
+ const deg=s*6;requestAnimationFrame(()=>{hand.style.transition='';requestAnimationFrame(()=>hand.style.transform=`rotate(${deg}deg)`)});
+ const a=((s%60)+60)%60*6;
+ if(s<60)arc.setAttribute('d',arcPath(a,359.9));else if(s<120)arc.setAttribute('d',arcPath(.1,a||359.9));else arc.setAttribute('d',arcPath(.1,359.9));
+ setTimeout(()=>arc.setAttribute('opacity',.85),1500);
+ last=+s.toFixed(2);
+ cap.textContent=timeout?'Three minutes. Did you fall asleep?':s<10?'That wasn\u2019t even trying.':(Math.abs(s-60)<=2?'Nailed it.':'Time\u2019s up. Well, your time.');
+ $('big').innerHTML=s.toFixed(2)+'<small>s</small>';
+ $('verdict').textContent=verdict(s);
+ const pct=Math.round((s-60)/60*100);
+ $('detail').textContent=(pct===0?'Spot on.':`Off by ${Math.abs(s-60).toFixed(2)}s (${Math.abs(pct)}% ${pct<0?'early':'late'}).`)+` At this pace, your hour lasts ${Math.round(s)} real minutes.`;
+ $('res').classList.add('on');
+ tries.unshift({s:last,m:mode,at:Date.now()});tries=tries.slice(0,10);ls.set('fam-tries',tries);renderMine();
+ if(s>=10&&!timeout){crowd.set(myId,last);save(last)}
+ renderCrowd();
+}
+
+function toggle(){running?stop():start()}
+go.onclick=toggle;watch.onclick=toggle;
+watch.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();toggle()}};
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();toggle()}});
+
+$('share').onclick=async()=>{
+ if(last==null)return;const t=`I tried to feel a minute and stopped at ${last.toFixed(2)}s. ${verdict(last)}\nCan you do better? ${SHARE_URL}`;
+ const b=$('share'),box=$('shareBox');clearTimeout(b._t);b.classList.remove('ok','bad');
+ try{await navigator.clipboard.writeText(t);b.classList.add('ok');b.textContent='\u2713 Copied! Paste it anywhere';box.classList.remove('on');
+  b._t=setTimeout(()=>{b.classList.remove('ok');b.textContent='Copy my result'},2600)}
+ catch{b.classList.add('bad');b.textContent='Copy blocked: select the text below';box.value=t;box.classList.add('on');box.focus();box.select()}
+};
+
+function renderMine(){
+ $('empty').style.display=tries.length?'none':'block';
+ $('hist2').innerHTML=tries.map(t=>{const w=Math.min(t.s/90*100,100);return `<div class="row"><span class="tag${t.m==='sab'?' s':''}">${t.m==='sab'?'Sabotage':'Calm'}</span><div class="bar"><i style="width:${w}%"></i><b></b></div><span>${t.s.toFixed(1)}s</span></div>`}).join('');
+}
+
+/* crowd: one value per player id */
+const crowd=new Map();
+function renderCrowd(){
+ const all=[...crowd.values()];
+ const bins=new Array(30).fill(0),bi=s=>Math.max(0,Math.min(29,Math.floor((s-30)/2)));
+ all.forEach(s=>bins[bi(s)]++);
+ const mx=Math.max(1,...bins),mine=crowd.get(myId),yb=mine!=null?bi(mine):-1,sb=bi(60);
+ $('hist').innerHTML=bins.map((n,i)=>`<div class="${i===yb?'you':i===sb?'sixty':''}" style="height:${n/mx*100}%" title="${30+i*2}\u2013${31+i*2}s: ${n}"></div>`).join('');
+ const n=all.length;$('sN').textContent=n;
+ if(n){const so=all.slice().sort((a,b)=>a-b);$('sMed').textContent=so[Math.floor(n/2)].toFixed(1)+'s';
+  $('sEarly').textContent=Math.round(all.filter(s=>s<60).length/n*100)+'%';
+  $('sBeat').textContent=mine!=null&&n>1?Math.round(all.filter(s=>Math.abs(s-60)>Math.abs(mine-60)).length/(n-1)*100)+'%':'–'}
+ $('crowdSub').textContent=n?`${n} player${n===1?'':'s'} so far, each counted once by their latest try. Each bar is a 2-second slice; the yellow bar is the true 60, yours is red.`:'No one has played yet. The curve fills in as people play.';
+}
+function take(snap){snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)crowd.set(d.id,v)});renderCrowd()}
+
+let db=null;
+async function save(s){if(!db)return;try{await db.doc('guesses/'+myId).set({s,at:Date.now()});refresh()}catch{}}
+async function refresh(){if(!db)return;try{take(await db.collection('guesses').get())}catch{}}
+renderMine();renderCrowd();
+(async()=>{
+ try{db=await window.claude?.use?.('db')}catch{db=null}
+ if(!db){$('crowdSub').textContent='The live crowd curve shows when the page is opened signed in on claude.ai. Your own tries still save here.';return}
+ await refresh();
+ try{db.collection('guesses').onSnapshot(take,()=>{})}catch{}
+ setInterval(refresh,30000);
+})();
+}
+</script>
+</body>
+</html>
