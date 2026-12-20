@@ -184,24 +184,25 @@ header h1{font-size:clamp(40px,7vw,68px)}
 #crowd .sub{color:#a9a9a6;margin:10px 0 26px;max-width:64ch}
 #crowd .head{font:800 clamp(26px,3.6vw,40px)/1.15 "Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;margin:14px 0 0;max-width:28ch}
 #crowd .you:empty{display:none}
-#crowd .you{margin:10px 0 0;font-size:18px;color:#d8d8d4;max-width:60ch}
+#crowd .you{margin:8px 0 0;font-size:15px;color:#8a8a86;max-width:60ch}
 #crowd .you b{color:#fff}
-#lanes{margin-top:34px;display:grid;gap:14px}
+#lanes{margin-top:30px;display:grid;gap:14px}
 .lane{display:grid;grid-template-columns:8em minmax(0,1fr);align-items:center;gap:14px}
 .lane>span{font:700 15px "Inter Tight",system-ui,sans-serif;color:#a9a9a6}
 .lane.me>span{color:var(--acc)}
 .track{position:relative;height:36px;border-radius:999px;background:#1c1c1c}
-.track .g{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #3a3a38}
+.track .g{position:absolute;top:-7px;bottom:-7px;left:50%;width:2px;margin-left:-1px;background:#fff}
 .tick{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
-.rng{position:absolute;top:8px;bottom:8px;background:#e8e8e4;border-radius:999px;min-width:12px}
-.dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #111;transform:translate(-50%,-50%)}
-.lab{position:absolute;top:50%;transform:translateY(-50%);font:700 14px "Inter Tight",system-ui,sans-serif;white-space:nowrap;color:#fff}
+.rng{z-index:1;position:absolute;top:8px;bottom:8px;background:#e8e8e4;border-radius:999px;min-width:12px}
+.dot{z-index:3;position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #111;transform:translate(-50%,-50%)}
+.lab{position:absolute;z-index:2;background:#1c1c1c;padding:2px 6px;border-radius:6px;top:50%;transform:translateY(-50%);font:700 14px "Inter Tight",system-ui,sans-serif;white-space:nowrap;color:#fff}
 .lab.dim{color:#777}
 #ticks{display:grid;grid-template-columns:8em minmax(0,1fr);gap:14px;font-size:13px;color:#8a8a86}
 #ticks div{position:relative;height:18px}
-#ticks i{position:absolute;transform:translateX(-50%);font-style:normal}
+#ticks i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+#ticks i.p{color:#fff;font-weight:700}
 @media(max-width:560px){.lane,#ticks{grid-template-columns:5.6em minmax(0,1fr);gap:10px}.lane>span{font-size:14px}}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,18px);margin-top:34px}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;gap:clamp(12px,2vw,18px);margin-top:34px}
 #stats>div{border-top:2px solid #fff;padding:14px 0 0;color:#fff}
 #stats .num{font-size:clamp(28px,5vw,52px)}
 #stats .num.small{font-size:clamp(18px,2.6vw,28px);line-height:1.2;padding-top:8px}
@@ -215,14 +216,12 @@ header h1{font-size:clamp(40px,7vw,68px)}
     <p class="head" id="crowdHead">Loading everyone's results&hellip;</p>
     <p class="you" id="crowdSub"></p>
     <div id="lanes" aria-hidden="true">
-      <div class="lane"><span>Perfect</span><div class="track" id="tPerfect"></div></div>
       <div class="lane"><span>Most people</span><div class="track" id="tMost"></div></div>
       <div class="lane me"><span>You</span><div class="track" id="tYou"></div></div>
-      <div id="ticks"><span></span><div><i style="left:0%;transform:none">30s</i><i style="left:25%">45s</i><i style="left:50%">60s</i><i style="left:75%">75s</i><i style="left:100%;transform:translateX(-100%)">90s</i></div></div>
+      <div id="ticks"><span></span><div><i style="left:0%;transform:none">30s</i><i class="p" style="left:50%">60s perfect</i><i style="left:100%;transform:translateX(-100%)">90s</i></div></div>
     </div>
     <div id="stats">
       <div><div class="num" id="sN">&ndash;</div><p>players so far</p></div>
-      <div><div class="num" id="sEarly">&ndash;</div><p>stop too early</p></div>
       <div><div class="num hot" id="sBeat">&ndash;</div><p id="sBeatL">of players you beat</p></div>
     </div>
   </div>
@@ -387,22 +386,20 @@ const dbMap=new Map();
 function fromObj(o){const m=new Map();for(const k in o){const sec=parseInt(k,10),n=+o[k];if(sec>=10&&sec<=180&&n>0)m.set(sec,n)}return m}
 const total=m=>{let t=0;for(const v of m.values())t+=v;return t};
 const X=v=>Math.max(0,Math.min(100,(v-30)/60*100));
-function lab(x,text,dim){const right=x>72;return `<span class="lab${dim?' dim':''}" style="${right?'right:'+(100-x)+'%;margin-right:16px':'left:'+x+'%;margin-left:16px'}">${text}</span>`}
+function lab(x,text,dim){const right=x>72;return `<span class="lab${dim?' dim':''}" style="${right?'right:'+(100-x)+'%;margin-right:12px':'left:'+x+'%;margin-left:12px'}">${text}</span>`}
 function quant(list,q){if(!list.length)return null;const i=(list.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return list[lo]+(list[hi]-list[lo])*(i-lo)}
 function renderCrowd(){
  const list=[];for(const [sec,c] of [...pool.entries()].sort((x,y)=>x[0]-y[0]))for(let k=0;k<c;k++)list.push(sec+.5);
  const n=list.length,mine=last!=null?last:counted,g='<i class="g"></i>';
- $('tPerfect').innerHTML=g+`<i class="tick" style="left:50%"></i>`+lab(50,'60s');
- const med=quant(list,.5),q1=quant(list,.25),q3=quant(list,.75);
+  const med=quant(list,.5),q1=quant(list,.25),q3=quant(list,.75);
  if(n){const l=X(q1),r=X(q3);$('tMost').innerHTML=g+`<i class="rng" style="left:${l}%;width:${Math.max(r-l,0)}%"></i>`+lab(r>l+1?r:X(med),n===1?Math.round(med)+'s':`${Math.round(q1)}\u2013${Math.round(q3)}s`)}
  else $('tMost').innerHTML=g+lab(0,'No results yet',true);
  $('tYou').innerHTML=g+(mine!=null?`<i class="dot" style="left:${X(mine)}%"></i>`+lab(X(mine),mine.toFixed(1)+'s'):lab(0,'Not played yet',true));
  const early=n?Math.round(list.filter(v=>v<60).length/n*100):null,beat=mine!=null&&n?Math.round(list.filter(v=>Math.abs(v-60)>Math.abs(mine-60)).length/n*100):null;
  $('sN').textContent=n.toLocaleString();
- $('sEarly').textContent=n?early+'%':'\u2013';
  const sb=$('sBeat');if(beat!=null){sb.textContent=beat+'%';sb.classList.remove('small');$('sBeatL').textContent='of players you beat'}else{sb.textContent='Play once';sb.classList.add('small');$('sBeatL').textContent='to see how you compare'}
  $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
- $('crowdSub').innerHTML=mine!=null?`You stopped at <b>${mine.toFixed(1)}s</b>, ${Math.abs(mine-60)<.5?'right on the minute':`${Math.abs(mine-60).toFixed(1)}s ${mine<60?'early':'late'}`}${beat!=null&&n>1?`, closer than <b>${beat}%</b> of players`:''}.${note}`:'';
+ $('crowdSub').textContent=note.trim();
 }
 function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
 
@@ -413,9 +410,9 @@ async function refresh(){
 }
 async function save(s){
  if(src==='api'){
-  if(counted!=null){note=' Only your first try counts, so this one stays off the chart.';renderCrowd();return}
+  if(counted!=null){note='Only your first try counts on this chart.';renderCrowd();return}
   try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s})});
-   counted=s;ls.set('fam-counted',s);note=j.counted?' Your first try is now on the chart.':'';pool=fromObj(j.b);renderCrowd()}catch{}
+   counted=s;ls.set('fam-counted',s);note='';pool=fromObj(j.b);renderCrowd()}catch{}
  }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
 }
 let db=null;
