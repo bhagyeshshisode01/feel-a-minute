@@ -182,16 +182,28 @@ header h1{font-size:clamp(40px,7vw,68px)}
 #crowd{background:#111;color:#fff;margin-top:clamp(28px,4vw,56px)}
 #crowd h2{font-size:clamp(34px,5vw,56px)}
 #crowd .sub{color:#a9a9a6;margin:10px 0 26px;max-width:64ch}
-#histBox{background:#1c1c1c;border-radius:6px;padding:20px 18px 12px;position:relative}
-#hist{display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:2px solid #fff}
-#hist div{flex:1;background:#4a4a48;border-radius:2px 2px 0 0;min-height:3px}
-#hist div.sixty{background:#fff}
-#hist div.you{background:var(--acc)}
-#axis{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#a9a9a6}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:18px;margin-top:30px}
+#crowd .head{font:800 clamp(26px,3.6vw,40px)/1.15 "Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;margin:14px 0 0;max-width:28ch}
+#crowd .you{margin:10px 0 0;font-size:18px;color:#d8d8d4;max-width:60ch}
+#crowd .you b{color:#fff}
+#lanes{margin-top:34px;display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:8em minmax(0,1fr);align-items:center;gap:14px}
+.lane>span{font:700 15px "Inter Tight",system-ui,sans-serif;color:#a9a9a6}
+.lane.me>span{color:var(--acc)}
+.track{position:relative;height:36px;border-radius:999px;background:#1c1c1c}
+.track .g{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #3a3a38}
+.tick{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
+.rng{position:absolute;top:8px;bottom:8px;background:#e8e8e4;border-radius:999px;min-width:12px}
+.dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #111;transform:translate(-50%,-50%)}
+.lab{position:absolute;top:50%;transform:translateY(-50%);font:700 14px "Inter Tight",system-ui,sans-serif;white-space:nowrap;color:#fff}
+.lab.dim{color:#777}
+#ticks{display:grid;grid-template-columns:8em minmax(0,1fr);gap:14px;font-size:13px;color:#8a8a86}
+#ticks div{position:relative;height:18px}
+#ticks i{position:absolute;transform:translateX(-50%);font-style:normal}
+@media(max-width:560px){.lane,#ticks{grid-template-columns:5.6em minmax(0,1fr);gap:10px}.lane>span{font-size:14px}}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px;margin-top:34px}
 #stats>div{border-top:2px solid #fff;padding:14px 0 0;color:#fff}
-
-#stats .num{font-size:clamp(40px,6vw,56px)}
+#stats .num{font-size:clamp(36px,5vw,52px)}
+#stats .num.small{font-size:clamp(22px,2.6vw,28px);line-height:1.2;padding-top:8px}
 #stats .hot{color:var(--acc)}
 #stats p{margin:2px 0 0;color:#a9a9a6}
 </style>
@@ -199,14 +211,18 @@ header h1{font-size:clamp(40px,7vw,68px)}
 <section class="band" id="crowd">
   <div class="wrap">
     <h2>Everyone's minute</h2>
-    <p class="sub" id="crowdSub">Bars are 2-second slices: white is the true 60, red is you.</p>
-    <div id="histBox"><div id="hist"></div>
-    <div id="axis"><span>under 31s</span><span>45s</span><span>60s</span><span>75s</span><span>over 89s</span></div></div>
+    <p class="head" id="crowdHead">Loading everyone's results&hellip;</p>
+    <p class="you" id="crowdSub"></p>
+    <div id="lanes" aria-hidden="true">
+      <div class="lane"><span>Perfect</span><div class="track" id="tPerfect"></div></div>
+      <div class="lane"><span>Most people</span><div class="track" id="tMost"></div></div>
+      <div class="lane me"><span>You</span><div class="track" id="tYou"></div></div>
+      <div id="ticks"><span></span><div><i style="left:0%;transform:none">30s</i><i style="left:25%">45s</i><i style="left:50%">60s</i><i style="left:75%">75s</i><i style="left:100%;transform:translateX(-100%)">90s</i></div></div>
+    </div>
     <div id="stats">
-      <div><div class="num" id="sN">–</div><p>players so far</p></div>
-      <div><div class="num" id="sMed">–</div><p>median minute</p></div>
-      <div><div class="num" id="sEarly">–</div><p>stop too early</p></div>
-      <div><div class="num hot" id="sBeat">–</div><p>of players you beat</p></div>
+      <div><div class="num" id="sN">&ndash;</div><p>players so far</p></div>
+      <div><div class="num" id="sEarly">&ndash;</div><p>stop too early</p></div>
+      <div><div class="num hot" id="sBeat">&ndash;</div><p id="sBeatL">of players you beat</p></div>
     </div>
   </div>
 </section>
@@ -369,19 +385,23 @@ let pool=new Map(),src=null,counted=ls.get('fam-counted',null),note='';
 const dbMap=new Map();
 function fromObj(o){const m=new Map();for(const k in o){const sec=parseInt(k,10),n=+o[k];if(sec>=10&&sec<=180&&n>0)m.set(sec,n)}return m}
 const total=m=>{let t=0;for(const v of m.values())t+=v;return t};
+const X=v=>Math.max(0,Math.min(100,(v-30)/60*100));
+function lab(x,text,dim){const right=x>72;return `<span class="lab${dim?' dim':''}" style="${right?'right:'+(100-x)+'%;margin-right:16px':'left:'+x+'%;margin-left:16px'}">${text}</span>`}
+function quant(list,q){if(!list.length)return null;const i=(list.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return list[lo]+(list[hi]-list[lo])*(i-lo)}
 function renderCrowd(){
- const entries=[...pool.entries()].sort((x,y)=>x[0]-y[0]),n=total(pool);
- const bins=new Array(30).fill(0),bi=s=>Math.max(0,Math.min(29,Math.floor((s-30)/2)));
- entries.forEach(([sec,c])=>bins[bi(sec)]+=c);
- const mine=last!=null?last:counted,mx=Math.max(1,...bins),yb=mine!=null?bi(mine):-1,sb=bi(60);
- $('hist').innerHTML=bins.map((c,i)=>`<div class="${i===yb?'you':i===sb?'sixty':''}" style="height:${c/mx*100}%" title="${30+i*2}\u2013${31+i*2}s: ${c}"></div>`).join('');
+ const list=[];for(const [sec,c] of [...pool.entries()].sort((x,y)=>x[0]-y[0]))for(let k=0;k<c;k++)list.push(sec+.5);
+ const n=list.length,mine=last!=null?last:counted,g='<i class="g"></i>';
+ $('tPerfect').innerHTML=g+`<i class="tick" style="left:50%"></i>`+lab(50,'60s');
+ const med=quant(list,.5),q1=quant(list,.25),q3=quant(list,.75);
+ if(n){const l=X(q1),r=X(q3);$('tMost').innerHTML=g+`<i class="rng" style="left:${l}%;width:${Math.max(r-l,0)}%"></i>`+lab(r>l+1?r:X(med),n===1?Math.round(med)+'s':`${Math.round(q1)}\u2013${Math.round(q3)}s`)}
+ else $('tMost').innerHTML=g+lab(0,'No results yet',true);
+ $('tYou').innerHTML=g+(mine!=null?`<i class="dot" style="left:${X(mine)}%"></i>`+lab(X(mine),mine.toFixed(1)+'s'):lab(0,'Play once to see your spot',true));
+ const early=n?Math.round(list.filter(v=>v<60).length/n*100):null,beat=mine!=null&&n?Math.round(list.filter(v=>Math.abs(v-60)>Math.abs(mine-60)).length/n*100):null;
  $('sN').textContent=n.toLocaleString();
- if(n){let acc=0,med=null;for(const [sec,c] of entries){acc+=c;if(acc>=n/2){med=sec+.5;break}}
-  $('sMed').textContent='\u2248'+med.toFixed(0)+'s';
-  $('sEarly').textContent=Math.round(entries.filter(e=>e[0]<60).reduce((t,e)=>t+e[1],0)/n*100)+'%';
-  $('sBeat').textContent=mine!=null&&n>1?Math.round(entries.filter(e=>Math.abs(e[0]+.5-60)>Math.abs(mine-60)).reduce((t,e)=>t+e[1],0)/n*100)+'%':'\u2013'}
- else{$('sMed').textContent=$('sEarly').textContent=$('sBeat').textContent='\u2013'}
- $('crowdSub').textContent=n?`${n.toLocaleString()} player${n===1?'':'s'} so far. Each player's first try counts. Bars are 2-second slices: white is the true 60, red is you.${note}`:'No one has played yet. Be the first on the chart.';
+ $('sEarly').textContent=n?early+'%':'\u2013';
+ const sb=$('sBeat');if(beat!=null){sb.textContent=beat+'%';sb.classList.remove('small');$('sBeatL').textContent='of players you beat'}else{sb.textContent='Play once';sb.classList.add('small');$('sBeatL').textContent='to see how you compare'}
+ $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
+ $('crowdSub').innerHTML=mine!=null?`You stopped at <b>${mine.toFixed(1)}s</b>, ${Math.abs(mine-60)<.5?'right on the minute':`${Math.abs(mine-60).toFixed(1)}s ${mine<60?'early':'late'}`}${beat!=null&&n>1?`, closer than <b>${beat}%</b> of players`:''}.${note}`:'Play once to see where you land.';
 }
 function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
 
@@ -402,7 +422,7 @@ renderMine();renderCrowd();
 (async()=>{
  try{const j=await getJSON(API+'/stats');src='api';setPool(fromObj(j.b))}catch{}
  if(!src){try{db=await window.claude?.use?.('db')}catch{db=null}if(db){src='db';await refresh()}}
- if(!src){$('crowdSub').textContent='Couldn\u2019t reach the crowd chart right now. Your own tries still save below.';return}
+ if(!src){$('crowdHead').textContent='Everyone\u2019s results are unavailable right now.';$('crowdSub').textContent='Your own tries still save below.';return}
  setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 })();
 }
