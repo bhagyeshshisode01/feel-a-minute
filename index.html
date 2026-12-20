@@ -49,7 +49,9 @@ header h1{font-size:clamp(40px,7vw,68px)}
 .squig{display:block;width:72px;height:18px;margin-top:6px}
 .intro{margin:14px 0 0;max-width:56ch;font-size:clamp(17px,1.6vw,19px);line-height:1.5}
 .intro b{font-weight:600}
-#logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--face);border:3px solid var(--edge);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:4px 4px 0 var(--edge);transform:rotate(3deg)}
+#logo:hover{transform:rotate(0) scale(1.04)}
+#logo:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#logo{transition:transform .15s;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--face);border:3px solid var(--edge);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:4px 4px 0 var(--edge);transform:rotate(3deg)}
 #logo svg{width:46px;height:46px;flex:none}
 #logo b{font:700 24px/1 Fredoka,system-ui,sans-serif,system-ui,sans-serif;letter-spacing:-.5px}
 #logo small{display:block;font-size:13px;color:var(--mute);line-height:1.1}
@@ -62,7 +64,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
     <svg class="squig" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9H297" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg>
     <p class="intro"><b>Can you feel exactly 60 seconds without a clock?</b> Press start, then press stop when you think a minute has passed.</p>
   </div>
-  <div id="logo" aria-label="oddbloop">
+  <a id="logo" href="https://theoddbloop.in/" aria-label="oddbloop home page">
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <path d="M24 3c3 0 4 3 3 5" fill="none" stroke="var(--edge)" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="4" r="3" fill="var(--acc)" stroke="var(--edge)" stroke-width="2"/>
       <path d="M24 9c11 0 19 8 19 18s-6 18-19 18S4 39 5 28 13 9 24 9z" fill="var(--acc)" stroke="var(--edge)" stroke-width="3"/>
@@ -70,7 +72,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
       <path d="M18 34c4 3 9 3 12 0" fill="none" stroke="var(--edge)" stroke-width="2.5" stroke-linecap="round"/>
     </svg>
     <div><b>oddbloop</b><small>products, tools &amp; experiments</small></div>
-  </div>
+  </a>
 </header>
 
 <style>
