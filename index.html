@@ -39,7 +39,8 @@ main,header,footer,section{position:relative;z-index:1}
 <div id="flash" aria-hidden="true"></div>
 
 <style>
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:0}
+@media(max-width:700px){#logo{order:-1;transform:rotate(2deg) scale(.82);transform-origin:left;margin-bottom:-8px}#logo small{display:none}}
 header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origin:left}
 .squig{display:block;width:min(300px,70%);height:18px;margin-top:4px}
 header>div:first-child{flex:1 1 520px}
@@ -52,7 +53,7 @@ header>div:first-child{flex:1 1 520px}
 #howBtn[aria-expanded=true]{background:var(--edge);color:#ffe9b8}
 #how{margin-top:16px;background:var(--face);border:3px solid var(--edge);border-radius:22px;box-shadow:5px 5px 0 var(--edge);padding:18px 20px}
 #how[hidden]{display:none}
-#how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 20px;counter-reset:s}
+#how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 20px;counter-reset:s}
 #how li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;font-size:16px;line-height:1.45}
 #how li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff8e6;display:grid;place-items:center;font:700 18px Fredoka,system-ui,sans-serif;border:2px solid var(--edge)}
 #how li b{display:block;font:700 18px Fredoka,system-ui,sans-serif}
