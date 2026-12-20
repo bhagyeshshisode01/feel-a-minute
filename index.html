@@ -48,18 +48,6 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 .squig{display:block;width:min(300px,70%);height:18px;margin-top:4px}
 .intro{margin:14px 0 0;max-width:56ch;font-size:clamp(17px,1.6vw,19px);line-height:1.5}
 .intro b{font-weight:600}
-#howBtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:3px solid var(--edge);background:var(--face);border-radius:999px;padding:6px 16px 6px 6px;min-height:44px;font:700 17px Fredoka,system-ui,sans-serif;box-shadow:3px 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
-#howBtn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--edge)}
-#howBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-#howBtn i{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff8e6;display:grid;place-items:center;font-style:normal}
-#howBtn[aria-expanded=true]{background:var(--edge);color:#ffe9b8}
-#how{margin-top:16px;background:var(--face);border:3px solid var(--edge);border-radius:22px;box-shadow:5px 5px 0 var(--edge);padding:18px 20px}
-#how[hidden]{display:none}
-#how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 20px;counter-reset:s}
-#how li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;font-size:16px;line-height:1.45}
-#how li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff8e6;display:grid;place-items:center;font:700 18px Fredoka,system-ui,sans-serif;border:2px solid var(--edge)}
-#how li b{display:block;font:700 18px Fredoka,system-ui,sans-serif}
-#how p{margin:14px 0 0;color:var(--mute);font-size:15px}
 #logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--face);border:3px solid var(--edge);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:4px 4px 0 var(--edge);transform:rotate(3deg)}
 #logo svg{width:46px;height:46px;flex:none}
 #logo b{font:700 24px/1 Fredoka,system-ui,sans-serif;letter-spacing:-.5px}
@@ -72,16 +60,6 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
     <h1>Feel a Minute</h1>
     <svg class="squig" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c20-12 30 12 50 0s30-12 50 0 30 12 50 0 30-12 50 0 30 12 50 0 30-10 44-2" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg>
     <p class="intro"><b>Can you feel exactly 60 seconds without a clock?</b> Press start, wait with the stopwatch hidden, and press stop when you think a minute has passed. Then see how far off your inner clock is, and how you compare with everyone else.</p>
-    <button id="howBtn" aria-expanded="false" aria-controls="how"><i>?</i>How to play</button>
-    <div id="how" hidden>
-      <ol>
-        <li><span><b>Pick a mode</b>Calm is just you. Sabotage adds ticks, fake numbers and a lying clock hand to throw you off.</span></li>
-        <li><span><b>Press START</b>Or hit the space bar. The stopwatch face gets covered, so there is nothing to count along with.</span></li>
-        <li><span><b>Stop at 60</b>Press STOP (or space) when you feel exactly one minute has passed.</span></li>
-        <li><span><b>See your result</b>Your time, how early or late you were, and where you land on everyone's curve.</span></li>
-      </ol>
-      <p>House rules: no phone timers, no counting out loud. Only your gut.</p>
-    </div>
   </div>
   <div id="logo" aria-label="oddbloop">
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -185,10 +163,10 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
         <button id="mCalm" aria-pressed="true">Calm</button>
         <button id="mSab" aria-pressed="false">Sabotage</button>
       </div>
-      <p id="modeNote" aria-live="polite">Calm is on: just you and the blob.</p>
+      <p id="modeNote" aria-live="polite">No distractions. Just you.</p>
     </div>
     <button id="go">START</button>
-    <p id="hint">Space bar works too. Sabotage brings a spinning spiral, a lying clock hand, off-beat ticks and giant wrong numbers.</p>
+    <p id="hint">Space bar works too.</p>
     <div id="res" aria-live="polite">
       <div class="num" id="big">0<small>s</small></div>
       <p id="verdict"></p>
@@ -281,9 +259,9 @@ let myId=ls.get('fam-id',null);if(!myId){myId=Math.random().toString(36).slice(2
 const calmLines=['Breathe.','Don\u2019t count. Just feel it.','Is it close?','Still waiting\u2026','Trust your gut.','Nearly? Maybe?','Time is a construct.','Hmm.'];
 const sabLines=['Was that 40?','Mississippi is cheating.','Your chai is getting cold.','That hand is lying to you.','Someone just blinked.','Are you counting? Stop counting.','17\u2026 or was it 71?','The spiral knows.','Look into the eye.'];
 
-const notes={calm:'Calm is on: just you and the blob.',sab:'Sabotage is on: spirals, lies and loud numbers.'};
+const notes={calm:'No distractions. Just you.',sab:'Expect distractions. Ignore them if you can.'};
 function setMode(m){mode=m;$('mCalm').setAttribute('aria-pressed',m==='calm');$('mSab').setAttribute('aria-pressed',m==='sab');$('modeNote').textContent=notes[m]}
-function lockModes(on){$('mCalm').disabled=$('mSab').disabled=on;$('modes').classList.toggle('locked',on);const n=$('modeNote');n.classList.toggle('lock',on);n.textContent=on?`${mode==='sab'?'Sabotage':'Calm'} mode is locked until you stop.`:notes[mode]}
+function lockModes(on){$('mCalm').disabled=$('mSab').disabled=on;$('modes').classList.toggle('locked',on);const n=$('modeNote');n.classList.toggle('lock',on);n.textContent=on?'Mode is locked until you stop.':notes[mode]}
 $('mCalm').onclick=()=>setMode('calm');$('mSab').onclick=()=>setMode('sab');
 const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -369,7 +347,6 @@ function stop(timeout){
 
 function toggle(){running?stop():start()}
 go.onclick=toggle;watch.onclick=toggle;
-$('howBtn').onclick=()=>{const b=$('howBtn'),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('how').hidden=!o};
 watch.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();toggle()}};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();toggle()}});
 
