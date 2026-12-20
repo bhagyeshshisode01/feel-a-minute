@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feel a Minute</title>
-<meta name="claude:search" content="A one-button game: press start, wait until you feel exactly sixty seconds have passed with no clock visible, then press stop. A brass stopwatch with a one-eyed blob mascot reveals how far off your inner clock is, with a chaotic sabotage mode of spinning spirals, a lying clock hand and giant fake numbers, plus a live histogram of everyone's guesses. A playful neal.fun-style internet toy and time-perception test, signed by the oddbloop studio logo.">
+<meta name="claude:search" content="A one-button game: press start, wait until you feel exactly sixty seconds have passed with no clock visible, then press stop. Styled like a Swiss railway clock in white, steel, black and signal red, with a sabotage mode of spinning spirals, a lying clock hand and giant fake numbers, plus a live histogram of everyone's guesses. A time-perception test and internet toy from oddbloop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffb627;--ink:#241505;--face:#fff8e6;--soft:#ffcf6e;--acc:#ec3a1e;--mute:#6e4b10;--edge:#241505}
+:root{color-scheme:light;--bg:#e9e8e3;--ink:#111;--face:#fff;--soft:#d6d5cf;--acc:#e2001a;--mute:#5c5c5c;--edge:#111}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
-h1,h2,.num{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;position:relative}
+h1,h2,.num{font-family:"Inter Tight",system-ui,sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.03em}
+.num{font-variant-numeric:tabular-nums}
 .band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px);position:relative}
 .wrap{max-width:1140px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -23,12 +24,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
 <body>
 
 <style>
-#ghost{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;font:700 min(62vw,560px)/1 Fredoka,system-ui,sans-serif;color:var(--acc);opacity:0;transition:opacity .6s;letter-spacing:-.04em}
+#ghost{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;font:700 min(62vw,560px)/1 "Inter Tight",system-ui,sans-serif;color:var(--acc);opacity:0;transition:opacity .6s;letter-spacing:-.04em}
 #ghost.on{opacity:.2}
 #ghost span{display:block}
 #ghost span.pop{animation:pop .35s ease-out}
 @keyframes pop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
-#flash{position:fixed;inset:0;z-index:20;background:var(--acc);color:#fff8e6;display:none;place-items:center;font:700 min(48vw,420px)/1 Fredoka,system-ui,sans-serif;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:20;background:var(--acc);color:#fff;display:none;place-items:center;font:700 min(48vw,420px)/1 "Inter Tight",system-ui,sans-serif;pointer-events:none}
 #flash.on{display:grid;animation:flash .7s steps(2) forwards}
 @keyframes flash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 .shake{animation:shake .45s}
@@ -44,13 +45,13 @@ header{position:relative}
 header>div:first-child{flex:1 1 100%}
 @media(min-width:701px){#logo{position:absolute;top:clamp(28px,4vw,64px);right:max(5vw,16px)}}
 @media(max-width:700px){header #logo{order:-1;transform:rotate(2deg);padding:4px 14px 4px 6px;margin-bottom:6px}header #logo svg{width:34px;height:34px}header #logo b{font-size:19px}header #logo small{display:none}}
-header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origin:left}
-.squig{display:block;width:min(300px,70%);height:18px;margin-top:4px}
+header h1{font-size:clamp(40px,7vw,68px)}
+.squig{display:block;width:72px;height:18px;margin-top:6px}
 .intro{margin:14px 0 0;max-width:56ch;font-size:clamp(17px,1.6vw,19px);line-height:1.5}
 .intro b{font-weight:600}
 #logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--face);border:3px solid var(--edge);border-radius:999px;padding:6px 18px 6px 8px;box-shadow:4px 4px 0 var(--edge);transform:rotate(3deg)}
 #logo svg{width:46px;height:46px;flex:none}
-#logo b{font:700 24px/1 Fredoka,system-ui,sans-serif;letter-spacing:-.5px}
+#logo b{font:700 24px/1 Fredoka,system-ui,sans-serif,system-ui,sans-serif;letter-spacing:-.5px}
 #logo small{display:block;font-size:13px;color:var(--mute);line-height:1.1}
 #logo .eye{animation:blink 4.5s infinite;transform-origin:24px 22px}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -58,7 +59,7 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 <header class="band wrap">
   <div>
     <h1>Feel a Minute</h1>
-    <svg class="squig" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c20-12 30 12 50 0s30-12 50 0 30 12 50 0 30-12 50 0 30 12 50 0 30-10 44-2" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg>
+    <svg class="squig" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9H297" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg>
     <p class="intro"><b>Can you feel exactly 60 seconds without a clock?</b> Press start, then press stop when you think a minute has passed.</p>
   </div>
   <div id="logo" aria-label="oddbloop">
@@ -76,38 +77,39 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 #stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:18px}
 @media(max-width:760px){#stage{grid-template-columns:minmax(0,1fr)}}
 .deco{position:absolute;pointer-events:none;z-index:-1}
-#watch{width:100%;max-width:450px;justify-self:center;display:block;cursor:pointer;filter:drop-shadow(10px 14px 0 rgba(36,21,5,.25))}
+#watch{width:100%;max-width:450px;justify-self:center;display:block;cursor:pointer;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18))}
 #watch:focus-visible{outline:none}
 #watch:focus-visible .rim{stroke:var(--acc);stroke-width:7}
-#card{background:var(--face);border:3px solid var(--edge);border-radius:28px;box-shadow:8px 8px 0 var(--edge);padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px;transform:rotate(1.2deg)}
+#card{background:var(--face);border:2px solid var(--edge);border-radius:6px;box-shadow:none;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px;transform:none}
 .modebox{display:flex;flex-direction:column;gap:8px}
-#modes{display:inline-flex;align-self:flex-start;background:var(--bg);border:3px solid var(--edge);border-radius:999px;padding:4px;gap:4px;box-shadow:3px 3px 0 var(--edge);transition:opacity .2s}
-#modes button{border:0;background:transparent;border-radius:999px;padding:8px 18px;min-height:44px;font:700 17px Fredoka,system-ui,sans-serif;color:var(--ink);opacity:.6;display:flex;align-items:center;gap:8px;transition:background .15s,color .15s,opacity .15s}
+#modes{display:inline-flex;align-self:flex-start;background:var(--bg);border:2px solid var(--edge);border-radius:6px;padding:4px;gap:4px;box-shadow:none;transition:opacity .2s}
+#modes button{border:0;background:transparent;border-radius:4px;padding:8px 18px;min-height:44px;font:700 17px "Inter Tight",system-ui,sans-serif;color:var(--ink);opacity:.6;display:flex;align-items:center;gap:8px;transition:background .15s,color .15s,opacity .15s}
 #modes button::before{content:"";width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;box-sizing:border-box}
 #modes button:not([aria-pressed=true]):hover:not(:disabled){opacity:1;background:var(--soft)}
-#modes button[aria-pressed=true]{background:var(--acc);color:#fff8e6;opacity:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-#modes button[aria-pressed=true]::before{background:#fff8e6;border-color:#fff8e6;box-shadow:0 0 0 2px var(--acc),0 0 0 4px #fff8e6}
+#modes button[aria-pressed=true]{background:var(--ink);color:#fff;opacity:1}
+#modes button[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 2px var(--ink),0 0 0 4px #fff}
 #modes button:disabled{cursor:not-allowed}
 #modes.locked{opacity:.5;box-shadow:none}
 #modeNote{margin:0;font-size:14px;font-weight:600;color:var(--mute)}
 #modeNote.lock{color:var(--acc)}
-#go{background:var(--acc);color:#fff8e6;border:3px solid var(--edge);border-radius:20px;min-height:78px;font:700 clamp(30px,4vw,40px)/1 Fredoka,system-ui,sans-serif;box-shadow:0 8px 0 var(--edge);transition:transform .08s,box-shadow .08s}
-#go:active{transform:translateY(6px);box-shadow:0 2px 0 var(--edge)}
-#go.stop{background:var(--edge);color:#ffe9b8}
+#go{background:var(--acc);color:#fff;border:0;border-radius:6px;letter-spacing:.04em;min-height:78px;font:700 clamp(30px,4vw,40px)/1 "Inter Tight",system-ui,sans-serif;box-shadow:none;transition:transform .08s,box-shadow .08s}
+#go:hover{filter:brightness(1.08)}
+#go:active{transform:translateY(2px)}
+#go.stop{background:var(--ink);color:#fff}
 #hint{margin:0;color:var(--mute);font-size:14px}
-#cap{font:700 clamp(24px,3.2vw,30px)/1.12 Fredoka,system-ui,sans-serif;min-height:2.3em;margin:0;transition:opacity .5s}
+#cap{font:700 clamp(24px,3.2vw,30px)/1.12 "Inter Tight",system-ui,sans-serif;min-height:2.3em;margin:0;transition:opacity .5s}
 #res{display:none;border-top:3px dashed var(--edge);padding-top:14px;gap:6px;flex-direction:column}
 #res.on{display:flex}
 #res .num{font-size:clamp(58px,9vw,88px);color:var(--acc)}
 #res .num small{font-size:.4em;margin-left:4px;color:var(--ink)}
-#verdict{font:700 21px/1.2 Fredoka,system-ui,sans-serif;margin:0}
+#verdict{font:700 21px/1.2 "Inter Tight",system-ui,sans-serif;margin:0}
 #detail{margin:0;color:var(--mute)}
-#share{align-self:flex-start;margin-top:8px;border:3px solid var(--edge);background:var(--bg);border-radius:14px;padding:8px 18px;min-height:48px;font:700 17px Fredoka,system-ui,sans-serif;box-shadow:4px 4px 0 var(--edge);transition:transform .08s,box-shadow .08s,background .15s,color .15s}
-#share:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--edge)}
-#share:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
-#share.ok{background:var(--edge);color:#ffe9b8}
+#share{align-self:flex-start;margin-top:8px;border:2px solid var(--edge);background:var(--face);border-radius:6px;padding:8px 18px;min-height:48px;font:700 17px "Inter Tight",system-ui,sans-serif;box-shadow:none;transition:transform .08s,box-shadow .08s,background .15s,color .15s}
+#share:hover{background:var(--ink);color:#fff}
+#share:active{transform:translateY(1px)}
+#share.ok{background:var(--ink);color:#fff}
 #share.bad{background:var(--acc);color:#fff8e6}
-#shareBox{display:none;width:100%;min-height:96px;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;border:3px solid var(--acc);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+#shareBox{display:none;width:100%;min-height:96px;font:16px/1.4 Inter,system-ui,sans-serif;border:3px solid var(--acc);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
 #shareBox.on{display:block}
 #mascot{transform-origin:200px 262px}
 .running #mascot{animation:breathe var(--per,5.3s) ease-in-out infinite}
@@ -120,12 +122,10 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 .sab #liar{opacity:1}
 </style>
 <main class="band wrap" id="stage">
-  <svg class="deco" style="left:-40px;top:10px;width:180px" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c24 0 44 16 44 42S74 94 48 94 4 76 6 50 26 6 50 6z" fill="var(--soft)"/></svg>
-  <svg class="deco" style="right:-30px;bottom:-20px;width:220px" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 4c26 2 46 22 42 50S68 98 42 94 2 70 8 42 26 2 52 4z" fill="var(--soft)"/><circle cx="58" cy="38" r="12" fill="var(--face)"/><circle cx="61" cy="40" r="5" fill="var(--edge)"/></svg>
 
   <svg id="watch" viewBox="0 0 400 450" role="button" tabindex="0" aria-label="Stopwatch: press to start or stop">
     <defs>
-      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#c0852a"/></linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfbfa"/><stop offset="1" stop-color="#8f8f8c"/></linearGradient>
       <radialGradient id="goo" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#d92a12"/></radialGradient>
       <clipPath id="faceClip"><circle cx="200" cy="250" r="150"/></clipPath>
     </defs>
@@ -137,20 +137,18 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
     <circle cx="200" cy="250" r="150" fill="var(--face)"/>
     <g id="ticks"></g>
     <path id="arc" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" opacity="0"/>
-    <g id="nums" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="25" fill="var(--ink)" text-anchor="middle"></g>
+    <g id="nums" font-family="Inter Tight, system-ui, sans-serif" font-weight="700" font-size="25" fill="var(--ink)" text-anchor="middle"></g>
     <g id="hand" style="transform-origin:200px 250px;transition:transform 1.8s cubic-bezier(.2,.8,.2,1)">
       <line x1="200" y1="272" x2="200" y2="118" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>
       <circle cx="200" cy="250" r="12" fill="var(--acc)" stroke="var(--edge)" stroke-width="4"/>
     </g>
     <g id="cover" clip-path="url(#faceClip)" opacity="0" style="transition:opacity .5s">
-      <rect x="40" y="90" width="320" height="320" fill="var(--soft)"/>
+      <rect x="40" y="90" width="320" height="320" fill="#111"/>
       <path id="spiral" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" opacity="0"/>
-      <g id="liar" style="transform-origin:200px 250px"><line x1="200" y1="250" x2="200" y2="108" stroke="var(--edge)" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/></g>
+      <g id="liar" style="transform-origin:200px 250px"><line x1="200" y1="250" x2="200" y2="108" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 10"/></g>
       <g id="mascot">
-        <path d="M206 154c4-10 14-12 18-6" fill="none" stroke="var(--edge)" stroke-width="5" stroke-linecap="round"/><circle cx="226" cy="146" r="8" fill="var(--acc)" stroke="var(--edge)" stroke-width="4"/>
-        <path d="M200 162c50 0 86 34 88 78s-24 96-86 98-100-34-98-88 46-88 96-88z" fill="url(#goo)" stroke="var(--edge)" stroke-width="5"/>
-        <g id="lid"><circle cx="200" cy="228" r="38" fill="#fff" stroke="var(--edge)" stroke-width="5"/><circle id="pupil" cx="200" cy="230" r="15" fill="var(--edge)"/><circle cx="194" cy="222" r="4" fill="#fff" id="glint"/></g>
-        <path id="mouth" d="M180 290c12 10 28 10 40 0" fill="none" stroke="var(--edge)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="200" cy="232" r="74" fill="var(--acc)"/>
+        <g id="lid"><circle cx="200" cy="228" r="36" fill="#fff"/><circle id="pupil" cx="200" cy="230" r="15" fill="#111"/></g>
       </g>
     </g>
     <circle cx="148" cy="186" r="42" fill="#fff" opacity=".12" pointer-events="none"/>
@@ -178,22 +176,22 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 </main>
 
 <style>
-.wave{display:block;width:100%;height:48px;margin-bottom:-1px;position:relative;z-index:1}
-#crowd{background:var(--edge);color:#ffe9b8}
-#crowd h2{font-size:clamp(34px,5vw,52px);transform:rotate(-1.5deg);transform-origin:left}
-#crowd .sub{color:#d9bd86;margin:10px 0 26px;max-width:64ch}
-#histBox{background:#3a2a10;border-radius:24px;padding:20px 18px 12px;position:relative}
-#hist{display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:3px solid #ffe9b8}
-#hist div{flex:1;background:#8c6a2c;border-radius:6px 6px 0 0;min-height:3px}
-#hist div.sixty{background:#ffb627}
+.wave{display:none}
+#crowd{background:#111;color:#fff;margin-top:clamp(28px,4vw,56px)}
+#crowd h2{font-size:clamp(34px,5vw,56px)}
+#crowd .sub{color:#a9a9a6;margin:10px 0 26px;max-width:64ch}
+#histBox{background:#1c1c1c;border-radius:6px;padding:20px 18px 12px;position:relative}
+#hist{display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:2px solid #fff}
+#hist div{flex:1;background:#4a4a48;border-radius:2px 2px 0 0;min-height:3px}
+#hist div.sixty{background:#fff}
 #hist div.you{background:var(--acc)}
-#axis{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#d9bd86}
+#axis{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#a9a9a6}
 #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-top:30px}
-#stats>div{background:#ffe9b8;color:#241505;border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 #ffb627}
-#stats>div:nth-child(odd){transform:rotate(-1.5deg)}#stats>div:nth-child(even){transform:rotate(1.5deg)}
+#stats>div{border-top:2px solid #fff;padding:14px 0 0;color:#fff}
+
 #stats .num{font-size:clamp(40px,6vw,56px)}
 #stats .hot{color:var(--acc)}
-#stats p{margin:2px 0 0;color:#6e4b10}
+#stats p{margin:2px 0 0;color:#a9a9a6}
 </style>
 <svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C100 0 200 0 300 24s200 24 300 0 200-24 300 0 200 24 300 0V48H0z" fill="var(--edge)"/></svg>
 <section class="band" id="crowd">
@@ -216,12 +214,12 @@ header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origi
 #mine h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:18px}
 #hist2{display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.5em;gap:10px;align-items:center}
-.tag{font:700 14px Fredoka,system-ui,sans-serif;border:2px solid var(--edge);border-radius:999px;text-align:center;padding:2px 0;background:var(--face)}
+.tag{font:700 14px "Inter Tight",system-ui,sans-serif;border:2px solid var(--edge);border-radius:4px;text-align:center;padding:2px 0;background:var(--face)}
 .tag.s{background:var(--acc);color:#fff8e6}
-.bar{height:26px;background:var(--soft);border:2px solid var(--edge);border-radius:999px;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--edge);border-radius:999px}
+.bar{height:22px;background:var(--soft);border:0;border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}
 .bar b{position:absolute;top:0;bottom:0;left:66.6%;width:4px;background:var(--acc)}
-.row span:last-child{text-align:right;font:700 18px Fredoka,system-ui,sans-serif}
+.row span:last-child{text-align:right;font:700 18px "Inter Tight",system-ui,sans-serif}
 #empty{color:var(--mute);margin:0}
 footer{display:flex;align-items:center;gap:10px;justify-content:center;padding-block:28px 40px;color:var(--mute);font-size:14px}
 footer svg{width:28px;height:28px}
