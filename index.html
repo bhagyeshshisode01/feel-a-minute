@@ -40,10 +40,12 @@ main,header,footer,section{position:relative;z-index:1}
 
 <style>
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:0}
-@media(max-width:700px){#logo{order:-1;transform:rotate(2deg) scale(.82);transform-origin:left;margin-bottom:-8px}#logo small{display:none}}
+header{position:relative}
+header>div:first-child{flex:1 1 100%}
+@media(min-width:701px){#logo{position:absolute;top:clamp(28px,4vw,64px);right:max(5vw,16px)}}
+@media(max-width:700px){header #logo{order:-1;transform:rotate(2deg);padding:4px 14px 4px 6px;margin-bottom:6px}header #logo svg{width:34px;height:34px}header #logo b{font-size:19px}header #logo small{display:none}}
 header h1{font-size:clamp(40px,7vw,64px);transform:rotate(-2deg);transform-origin:left}
 .squig{display:block;width:min(300px,70%);height:18px;margin-top:4px}
-header>div:first-child{flex:1 1 520px}
 .intro{margin:14px 0 0;max-width:56ch;font-size:clamp(17px,1.6vw,19px);line-height:1.5}
 .intro b{font-weight:600}
 #howBtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:3px solid var(--edge);background:var(--face);border-radius:999px;padding:6px 16px 6px 6px;min-height:44px;font:700 17px Fredoka,system-ui,sans-serif;box-shadow:3px 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
