@@ -197,7 +197,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
 <section class="band" id="crowd">
   <div class="wrap">
     <h2>Everyone's minute</h2>
-    <p class="sub" id="crowdSub">Each bar is a 2-second slice. The yellow bar is the true 60. Yours turns red after you play.</p>
+    <p class="sub" id="crowdSub">Bars are 2-second slices: white is the true 60, red is you.</p>
     <div id="histBox"><div id="hist"></div>
     <div id="axis"><span>under 31s</span><span>45s</span><span>60s</span><span>75s</span><span>over 89s</span></div></div>
     <div id="stats">
@@ -339,7 +339,7 @@ function stop(timeout){
  $('detail').textContent=(pct===0?'Spot on.':`Off by ${Math.abs(s-60).toFixed(2)}s (${Math.abs(pct)}% ${pct<0?'early':'late'}).`)+` At this pace, your hour lasts ${Math.round(s)} real minutes.`;
  $('res').classList.add('on');
  tries.unshift({s:last,m:mode,at:Date.now()});tries=tries.slice(0,10);ls.set('fam-tries',tries);renderMine();
- if(s>=10&&!timeout){crowd.set(myId,last);save(last)}
+ if(s>=10&&!timeout)save(last);
  renderCrowd();
 }
 
@@ -361,32 +361,47 @@ function renderMine(){
  $('hist2').innerHTML=tries.map(t=>{const w=Math.min(t.s/90*100,100);return `<div class="row"><span class="tag${t.m==='sab'?' s':''}">${t.m==='sab'?'Sabotage':'Calm'}</span><div class="bar"><i style="width:${w}%"></i><b></b></div><span>${t.s.toFixed(1)}s</span></div>`}).join('');
 }
 
-/* crowd: one value per player id */
-const crowd=new Map();
+/* crowd: whole-second bins -> number of players */
+const API='https://feel-a-minute.vercel.app/api';
+let pool=new Map(),src=null,counted=ls.get('fam-counted',null),note='';
+const dbMap=new Map();
+function fromObj(o){const m=new Map();for(const k in o){const sec=parseInt(k,10),n=+o[k];if(sec>=10&&sec<=180&&n>0)m.set(sec,n)}return m}
+const total=m=>{let t=0;for(const v of m.values())t+=v;return t};
 function renderCrowd(){
- const all=[...crowd.values()];
+ const entries=[...pool.entries()].sort((x,y)=>x[0]-y[0]),n=total(pool);
  const bins=new Array(30).fill(0),bi=s=>Math.max(0,Math.min(29,Math.floor((s-30)/2)));
- all.forEach(s=>bins[bi(s)]++);
- const mx=Math.max(1,...bins),mine=crowd.get(myId),yb=mine!=null?bi(mine):-1,sb=bi(60);
- $('hist').innerHTML=bins.map((n,i)=>`<div class="${i===yb?'you':i===sb?'sixty':''}" style="height:${n/mx*100}%" title="${30+i*2}\u2013${31+i*2}s: ${n}"></div>`).join('');
- const n=all.length;$('sN').textContent=n;
- if(n){const so=all.slice().sort((a,b)=>a-b);$('sMed').textContent=so[Math.floor(n/2)].toFixed(1)+'s';
-  $('sEarly').textContent=Math.round(all.filter(s=>s<60).length/n*100)+'%';
-  $('sBeat').textContent=mine!=null&&n>1?Math.round(all.filter(s=>Math.abs(s-60)>Math.abs(mine-60)).length/(n-1)*100)+'%':'–'}
- $('crowdSub').textContent=n?`${n} player${n===1?'':'s'} so far, each counted once by their latest try. Each bar is a 2-second slice; the yellow bar is the true 60, yours is red.`:'No one has played yet. The curve fills in as people play.';
+ entries.forEach(([sec,c])=>bins[bi(sec)]+=c);
+ const mine=last!=null?last:counted,mx=Math.max(1,...bins),yb=mine!=null?bi(mine):-1,sb=bi(60);
+ $('hist').innerHTML=bins.map((c,i)=>`<div class="${i===yb?'you':i===sb?'sixty':''}" style="height:${c/mx*100}%" title="${30+i*2}\u2013${31+i*2}s: ${c}"></div>`).join('');
+ $('sN').textContent=n.toLocaleString();
+ if(n){let acc=0,med=null;for(const [sec,c] of entries){acc+=c;if(acc>=n/2){med=sec+.5;break}}
+  $('sMed').textContent='\u2248'+med.toFixed(0)+'s';
+  $('sEarly').textContent=Math.round(entries.filter(e=>e[0]<60).reduce((t,e)=>t+e[1],0)/n*100)+'%';
+  $('sBeat').textContent=mine!=null&&n>1?Math.round(entries.filter(e=>Math.abs(e[0]+.5-60)>Math.abs(mine-60)).reduce((t,e)=>t+e[1],0)/n*100)+'%':'\u2013'}
+ else{$('sMed').textContent=$('sEarly').textContent=$('sBeat').textContent='\u2013'}
+ $('crowdSub').textContent=n?`${n.toLocaleString()} player${n===1?'':'s'} so far. Each player's first try counts. Bars are 2-second slices: white is the true 60, red is you.${note}`:'No one has played yet. Be the first on the chart.';
 }
-function take(snap){snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)crowd.set(d.id,v)});renderCrowd()}
+function setPool(m){if(src==='api'&&total(m)<total(pool))return;pool=m;renderCrowd()}
 
+async function getJSON(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function refresh(){
+ if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{}}
+ else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);pool=m;renderCrowd()}catch{}}
+}
+async function save(s){
+ if(src==='api'){
+  if(counted!=null){note=' Only your first try counts, so this one stays off the chart.';renderCrowd();return}
+  try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s})});
+   counted=s;ls.set('fam-counted',s);note=j.counted?' Your first try is now on the chart.':'';pool=fromObj(j.b);renderCrowd()}catch{}
+ }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
+}
 let db=null;
-async function save(s){if(!db)return;try{await db.doc('guesses/'+myId).set({s,at:Date.now()});refresh()}catch{}}
-async function refresh(){if(!db)return;try{take(await db.collection('guesses').get())}catch{}}
 renderMine();renderCrowd();
 (async()=>{
- try{db=await window.claude?.use?.('db')}catch{db=null}
- if(!db){$('crowdSub').textContent='The shared crowd curve is coming soon to this site. Your own tries still save below.';return}
- await refresh();
- try{db.collection('guesses').onSnapshot(take,()=>{})}catch{}
- setInterval(refresh,30000);
+ try{const j=await getJSON(API+'/stats');src='api';setPool(fromObj(j.b))}catch{}
+ if(!src){try{db=await window.claude?.use?.('db')}catch{db=null}if(db){src='db';await refresh()}}
+ if(!src){$('crowdSub').textContent='Couldn\u2019t reach the crowd chart right now. Your own tries still save below.';return}
+ setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 })();
 }
 </script>
