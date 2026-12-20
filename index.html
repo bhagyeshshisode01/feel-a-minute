@@ -201,10 +201,10 @@ header h1{font-size:clamp(40px,7vw,68px)}
 #ticks div{position:relative;height:18px}
 #ticks i{position:absolute;transform:translateX(-50%);font-style:normal}
 @media(max-width:560px){.lane,#ticks{grid-template-columns:5.6em minmax(0,1fr);gap:10px}.lane>span{font-size:14px}}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px;margin-top:34px}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,18px);margin-top:34px}
 #stats>div{border-top:2px solid #fff;padding:14px 0 0;color:#fff}
-#stats .num{font-size:clamp(36px,5vw,52px)}
-#stats .num.small{font-size:clamp(22px,2.6vw,28px);line-height:1.2;padding-top:8px}
+#stats .num{font-size:clamp(28px,5vw,52px)}
+#stats .num.small{font-size:clamp(18px,2.6vw,28px);line-height:1.2;padding-top:8px}
 #stats .hot{color:var(--acc)}
 #stats p{margin:2px 0 0;color:#a9a9a6}
 </style>
