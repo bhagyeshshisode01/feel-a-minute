@@ -403,18 +403,19 @@ function renderCrowd(){
  $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
  $('crowdSub').textContent=note.trim();
 }
+function remember(b,t){if(src==='api')ls.set('fam-crowd',{b,t})}
 function setPool(m,t){t=t||total(m);if(loaded&&src==='api'&&t<totalT)return;loaded=true;pool=m;totalT=t;renderCrowd()}
 
 async function getJSON(url,opt,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{cache:'no-cache',...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function refresh(){
- if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}catch{}}
+ if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t);remember(j.b,j.t)}catch{}}
  else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);loaded=true;pool=m;totalT=total(m);renderCrowd()}catch{}}
 }
 async function save(s){
  if(src==='api'){
   try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s,first:counted==null})});
    if(j.tried&&counted==null){counted=s;ls.set('fam-counted',s)}
-   loaded=true;pool=fromObj(j.b);totalT=Math.max(totalT,j.t||0);renderCrowd()}catch{}
+   loaded=true;pool=fromObj(j.b);totalT=Math.max(totalT,j.t||0);remember(j.b,totalT);renderCrowd()}catch{}
  }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
 }
 let db=null;
@@ -422,10 +423,12 @@ renderMine();renderCrowd();
 (async()=>{
  // Public site: the API answers. Inside claude.ai the API is blocked, so fall back to the artifact's own database.
  src='api';
- for(let i=0;i<3&&!loaded;i++){
-  try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}
+ const snap=ls.get('fam-crowd',null);if(snap&&snap.b)setPool(fromObj(snap.b),snap.t);
+ let fresh=false;
+ for(let i=0;i<3&&!fresh;i++){
+  try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t);remember(j.b,Math.max(j.t||0,totalT));fresh=true}
   catch(e){
-   if(i===0&&window.claude&&window.claude.use){let d=null;try{d=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch{}if(d){db=d;src='db';await refresh();break}}
+   if(i===0&&window.claude&&window.claude.use){let d=null;try{d=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch{}if(d){db=d;src='db';await refresh();fresh=true;break}}
    await new Promise(r=>setTimeout(r,3000))}
  }
  if(!loaded){$('crowdHead').textContent='Everyone\u2019s results are taking a while. Retrying\u2026'}
