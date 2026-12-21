@@ -412,8 +412,8 @@ async function refresh(){
 }
 async function save(s){
  if(src==='api'){
-  try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s})});
-   if(j.counted){counted=s;ls.set('fam-counted',s)}
+  try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s,first:counted==null})});
+   if(j.tried&&counted==null){counted=s;ls.set('fam-counted',s)}
    loaded=true;pool=fromObj(j.b);totalT=Math.max(totalT,j.t||0);renderCrowd()}catch{}
  }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
 }

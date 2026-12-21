@@ -1,8 +1,10 @@
-// POST /api/guess  body: {"id":"<random player id>","s":<seconds>}
-// Every valid try adds 1 to the total-tries counter (fam:t).
-// The chart's distribution still uses each player's FIRST valid try only (one small hash entry per player, one counter per second).
-// A device can add at most one try every 8 seconds (a real try takes at least 10).
-// Guards: valid range 10-180s, id format, allowed origins, and at most 30 submissions per IP per hour.
+// POST /api/guess  body: {"id":"<random device id>","s":<seconds>,"first":<true on this device's first try>}
+// Fixed-size storage only, no per-player records:
+//   fam:t  total valid tries (1 number)
+//   fam:b  players per whole second, 10-180s, built from first tries (at most 171 numbers)
+// Short-lived guard keys expire on their own: fam:ip:* (1h), fam:rl:* (8s), fam:f:* (24h).
+// Guards: valid range 10-180s, id format, allowed origins, 60 tries per IP per hour,
+// one try per device every 8 seconds, and at most 5 "first tries" per IP per day.
 const { cmd, pipe, bins, tries, ready } = require('./_redis');
 
 const ORIGINS = [
@@ -12,6 +14,7 @@ const ORIGINS = [
   'https://oddbloop.vercel.app',
 ];
 const PER_IP_PER_HOUR = 60;
+const FIRSTS_PER_IP_PER_DAY = 5;
 
 module.exports = async (req, res) => {
   const origin = req.headers.origin || '';
@@ -33,6 +36,7 @@ module.exports = async (req, res) => {
   try { if (typeof body === 'string') body = JSON.parse(body); } catch { body = null; }
   const id = body && String(body.id || '');
   const s = body && Number(body.s);
+  const first = !!(body && body.first === true);
   if (!/^[a-z0-9]{6,16}$/.test(id) || !Number.isFinite(s) || s < 10 || s > 180) {
     return res.status(400).json({ error: 'invalid' });
   }
@@ -51,19 +55,21 @@ module.exports = async (req, res) => {
       return res.status(200).json({ counted: false, tried: false, b, t: await tries(b) });
     }
 
-    const isNew = await cmd('HSETNX', 'fam:p', id, s.toFixed(2));
-    if (isNew === 1) await cmd('HINCRBY', 'fam:b', String(Math.floor(s)), 1);
-
-    // Count this try. The first time the counter exists, seed it with the tries recorded before it
-    // (each earlier player's first try), so the total never starts below the player count.
-    let t = await cmd('INCR', 'fam:t');
-    const b = await bins();
-    if (t === 1) {
-      const players = Object.values(b).reduce((a, n) => a + n, 0);
-      const earlier = players - (isNew === 1 ? 1 : 0);
-      if (earlier > 0) t = await cmd('INCRBY', 'fam:t', earlier);
+    // First try on this device feeds the chart, capped per IP per day so it can't be faked repeatedly.
+    let counted = false;
+    if (first) {
+      const fk = 'fam:f:' + ip;
+      const f = await cmd('INCR', fk);
+      if (f === 1) await cmd('EXPIRE', fk, 86400);
+      if (f <= FIRSTS_PER_IP_PER_DAY) {
+        await cmd('HINCRBY', 'fam:b', String(Math.floor(s)), 1);
+        counted = true;
+      }
     }
-    return res.status(200).json({ counted: isNew === 1, tried: true, b, t });
+
+    const t = await cmd('INCR', 'fam:t');
+    const b = await bins();
+    return res.status(200).json({ counted, tried: true, b, t });
   } catch (e) {
     return res.status(502).json({ error: 'storage unavailable' });
   }
