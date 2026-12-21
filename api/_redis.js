@@ -27,4 +27,12 @@ async function bins() {
   return b;
 }
 
-module.exports = { cmd, pipe, bins, ready: !!(URL_ && TOKEN) };
+// Total valid tries ever recorded (every try, not just first tries).
+// Falls back to the number of players if the counter has not been created yet.
+async function tries(b) {
+  const t = await cmd('GET', 'fam:t');
+  if (t != null) return parseInt(t, 10);
+  return Object.values(b || (await bins())).reduce((a, n) => a + n, 0);
+}
+
+module.exports = { cmd, pipe, bins, tries, ready: !!(URL_ && TOKEN) };

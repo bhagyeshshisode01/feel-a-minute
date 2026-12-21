@@ -1,6 +1,6 @@
-// GET /api/stats -> { b: { "<second>": count, ... } }
+// GET /api/stats -> { b: { "<second>": players, ... }, t: total tries }
 // Cached at Vercel's edge for 30s, so heavy traffic costs about one database read per region per 30s.
-const { bins, ready } = require('./_redis');
+const { bins, tries, ready } = require('./_redis');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -8,8 +8,9 @@ module.exports = async (req, res) => {
   if (!ready) return res.status(503).json({ error: 'storage not configured' });
   try {
     const b = await bins();
+    const t = await tries(b);
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
-    return res.status(200).json({ b });
+    return res.status(200).json({ b, t });
   } catch (e) {
     return res.status(502).json({ error: 'storage unavailable' });
   }

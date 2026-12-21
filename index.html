@@ -221,7 +221,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
       <div id="ticks"><span></span><div><i style="left:0%;transform:none">30s</i><i class="p" style="left:50%">60s perfect</i><i style="left:100%;transform:translateX(-100%)">90s</i></div></div>
     </div>
     <div id="stats">
-      <div><div class="num" id="sN">&ndash;</div><p>players so far</p></div>
+      <div><div class="num" id="sN">&ndash;</div><p>tries so far</p></div>
       <div><div class="num hot" id="sBeat">&ndash;</div><p id="sBeatL">of players you beat</p></div>
     </div>
   </div>
@@ -381,7 +381,7 @@ function renderMine(){
 
 /* crowd: whole-second bins -> number of players */
 const API='https://feel-a-minute.vercel.app/api';
-let pool=new Map(),src=null,counted=ls.get('fam-counted',null),note='';
+let pool=new Map(),src=null,counted=ls.get('fam-counted',null),note='',totalT=0;
 const dbMap=new Map();
 function fromObj(o){const m=new Map();for(const k in o){const sec=parseInt(k,10),n=+o[k];if(sec>=10&&sec<=180&&n>0)m.set(sec,n)}return m}
 const total=m=>{let t=0;for(const v of m.values())t+=v;return t};
@@ -398,23 +398,23 @@ function renderCrowd(){
  else $('tMost').innerHTML=g+lab(0,'No results yet',true);
  $('tYou').innerHTML=g+(mine!=null?`<i class="dot" style="left:${X(mine)}%"></i>`+lab(X(mine),mine.toFixed(1)+'s'):lab(0,'Not played yet',true));
  const early=n?Math.round(list.filter(v=>v<60).length/n*100):null,beat=mine!=null&&n?Math.round(list.filter(v=>Math.abs(v-60)>Math.abs(mine-60)).length/n*100):null;
- $('sN').textContent=n.toLocaleString();
+ $('sN').textContent=(totalT||n).toLocaleString();
  const sb=$('sBeat');if(beat!=null){sb.textContent=beat+'%';sb.classList.remove('small');$('sBeatL').textContent='of players you beat'}else{sb.textContent='Play once';sb.classList.add('small');$('sBeatL').textContent='to see how you compare'}
  $('crowdHead').textContent=!n?'No one has played yet. Be the first.':n===1?`1 person has played so far. They stopped at about ${Math.round(med)}s.`:`Most people stop at about ${Math.round(med)} seconds.`;
  $('crowdSub').textContent=note.trim();
 }
-function setPool(m){if(loaded&&src==='api'&&total(m)<total(pool))return;loaded=true;pool=m;renderCrowd()}
+function setPool(m,t){t=t||total(m);if(loaded&&src==='api'&&t<totalT)return;loaded=true;pool=m;totalT=t;renderCrowd()}
 
 async function getJSON(url,opt,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{cache:'no-cache',...opt,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function refresh(){
- if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{}}
- else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);loaded=true;pool=m;renderCrowd()}catch{}}
+ if(src==='api'){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}catch{}}
+ else if(src==='db'){try{const snap=await db.collection('guesses').get();snap.docs.forEach(d=>{const v=+d.data().s;if(v>=10&&v<=180)dbMap.set(d.id,v)});const m=new Map();for(const v of dbMap.values())m.set(Math.floor(v),(m.get(Math.floor(v))||0)+1);loaded=true;pool=m;totalT=total(m);renderCrowd()}catch{}}
 }
 async function save(s){
  if(src==='api'){
-  if(counted!=null){note='Only your first try counts on this chart.';renderCrowd();return}
   try{const j=await getJSON(API+'/guess',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:myId,s})});
-   counted=s;ls.set('fam-counted',s);note='';loaded=true;pool=fromObj(j.b);renderCrowd()}catch{}
+   if(j.counted){counted=s;ls.set('fam-counted',s)}
+   loaded=true;pool=fromObj(j.b);totalT=Math.max(totalT,j.t||0);renderCrowd()}catch{}
  }else if(src==='db'){try{await db.doc('guesses/'+myId).set({s,at:Date.now()});dbMap.set(myId,s);refresh()}catch{}}
 }
 let db=null;
@@ -423,7 +423,7 @@ renderMine();renderCrowd();
  const inClaude=!!(window.claude&&window.claude.use);
  if(inClaude){try{db=await window.claude.use('db')}catch{db=null}if(db){src='db';await refresh()}}
  if(!src){src='api';
-  for(let i=0;i<3&&!loaded;i++){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b))}catch{await new Promise(r=>setTimeout(r,3000))}}
+  for(let i=0;i<3&&!loaded;i++){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}catch{await new Promise(r=>setTimeout(r,3000))}}
   if(!loaded){$('crowdHead').textContent='Everyone\u2019s results are taking a while. Retrying\u2026'}}
  setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 })();
