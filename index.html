@@ -420,11 +420,15 @@ async function save(s){
 let db=null;
 renderMine();renderCrowd();
 (async()=>{
- const inClaude=!!(window.claude&&window.claude.use);
- if(inClaude){try{db=await window.claude.use('db')}catch{db=null}if(db){src='db';await refresh()}}
- if(!src){src='api';
-  for(let i=0;i<3&&!loaded;i++){try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}catch{await new Promise(r=>setTimeout(r,3000))}}
-  if(!loaded){$('crowdHead').textContent='Everyone\u2019s results are taking a while. Retrying\u2026'}}
+ // Public site: the API answers. Inside claude.ai the API is blocked, so fall back to the artifact's own database.
+ src='api';
+ for(let i=0;i<3&&!loaded;i++){
+  try{const j=await getJSON(API+'/stats');setPool(fromObj(j.b),j.t)}
+  catch(e){
+   if(i===0&&window.claude&&window.claude.use){let d=null;try{d=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch{}if(d){db=d;src='db';await refresh();break}}
+   await new Promise(r=>setTimeout(r,3000))}
+ }
+ if(!loaded){$('crowdHead').textContent='Everyone\u2019s results are taking a while. Retrying\u2026'}
  setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 })();
 }
